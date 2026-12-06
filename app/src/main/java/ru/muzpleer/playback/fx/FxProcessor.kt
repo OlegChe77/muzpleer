@@ -25,6 +25,9 @@ class FxProcessor(
     private var engine: FxEngine? = null
     private var applied: FxSettings? = null
     private var samples = FloatArray(0)
+    /** Пришёл конец потока, хвост ещё не выпущен / уже выпущен (до следующего flush). */
+    private var tailPending = false
+    private var tailDone = false
 
     override fun onConfigure(inputAudioFormat: AudioFormat): AudioFormat {
         val enc = inputAudioFormat.encoding
@@ -33,6 +36,8 @@ class FxProcessor(
     }
 
     override fun onFlush() {
+        tailPending = false
+        tailDone = false
         val f = inputAudioFormat
         if (f.sampleRate <= 0 || f.channelCount <= 0) return
         val e = engine?.takeIf { it.sampleRate == f.sampleRate && it.channels == f.channelCount }
@@ -44,7 +49,10 @@ class FxProcessor(
 
     override fun queueInput(inputBuffer: ByteBuffer) {
         val size = inputBuffer.remaining()
-        if (size == 0) return
+        if (size == 0) {
+            if (tailPending) emitTail()
+            return
+        }
         val out = replaceOutputBuffer(size)
         val e = engine
         if (e != null) {
@@ -73,8 +81,22 @@ class FxProcessor(
         out.flip()
     }
 
-    /** Конец потока: выпускаем хвост, оставшийся в задержке ограничителя. */
+    /**
+     * Конец потока. ExoPlayer зовёт его повторно на каждом проходе цепочки, если перед нами есть другое
+     * звено (обрезка тишины у MP3/AAC). Раньше каждый вызов выпускал новый хвост — конец не наступал
+     * никогда, и на стыке песен плеер бесконечно писал тишину: следующая песня «шла» без звука до перемотки.
+     * Поэтому хвост — один раз за поток, и выпускается в [queueInput], когда прежний вывод уже забран
+     * (здесь его можно затереть).
+     */
     override fun onQueueEndOfStream() {
+        if (engine != null && !tailDone) tailPending = true
+    }
+
+    override fun isEnded(): Boolean = super.isEnded() && !tailPending
+
+    private fun emitTail() {
+        tailPending = false
+        tailDone = true
         val e = engine ?: return
         val tail = e.drain()
         val float = inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT
@@ -95,6 +117,8 @@ class FxProcessor(
     override fun onReset() {
         engine = null
         applied = null
+        tailPending = false
+        tailDone = false
         samples = FloatArray(0)
     }
 }
