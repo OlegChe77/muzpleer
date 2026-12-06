@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МузПлеер — 7 вариантов дизайна</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Exo+2:wght@400;600&family=Golos+Text:wght@400;500;700&family=Manrope:wght@400;600;700&family=Montserrat+Alternates:wght@600;700&family=Montserrat:wght@400;500&family=Onest:wght@400;500;700&family=Playfair+Display:wght@700&family=Rubik:wght@400;500;700;800&family=Russo+One&family=Unbounded:wght@400;800&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#DCDDE3;color:#22232A;font:15px/1.5 'Manrope',system-ui,sans-serif;padding:48px 28px 80px}
+.intro{max-width:1180px;margin:0 auto 40px}
+.intro h1{font:700 34px/1.15 'Unbounded',sans-serif;letter-spacing:-.02em;margin-bottom:10px}
+.intro p{max-width:68ch;color:#4A4C57}
+.parse{margin-top:22px;display:grid;gap:8px;max-width:760px}
+.parse div{background:#fff;border-radius:12px;padding:10px 16px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.parse code{font:13px/1.4 Consolas,monospace;color:#7A3B8F;background:#F4EEF7;padding:2px 6px;border-radius:6px}
+.parse b{font-weight:700}
+.parse .arr{color:#9A9CA8}
+.grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:56px 28px;justify-items:center}
+figure{display:flex;flex-direction:column;align-items:center;gap:16px}
+figcaption{width:340px}
+figcaption h2{font:700 19px/1.2 'Unbounded',sans-serif;margin-bottom:4px}
+figcaption h2 span{color:#8A8C98;font-weight:400;margin-right:6px}
+figcaption p{font-size:14px;color:#555866}
+
+/* ---------- телефон ---------- */
+.phone{width:340px;height:720px;border-radius:46px;padding:9px;background:#18181B;box-shadow:0 40px 60px -30px rgba(25,25,50,.55),inset 0 0 0 2px #3A3A40}
+.screen{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;display:flex;flex-direction:column}
+.screen::before{content:"";position:absolute;top:12px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#000;z-index:9}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:11px 24px 0;font:600 12.5px/1 system-ui,sans-serif;position:relative;z-index:5}
+.sb svg{width:44px;height:12px}
+.gest{position:absolute;bottom:8px;left:50%;width:108px;height:4px;margin-left:-54px;border-radius:2px;background:currentColor;opacity:.45;z-index:5}
+svg.i{width:24px;height:24px;flex:none}
+button{all:unset;display:inline-grid;place-items:center;cursor:pointer}
+button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.row{display:flex;align-items:center;justify-content:space-between}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 0}
+.top small{font-size:12.5px;opacity:.75}
+
+/* ---------- 1 Material You ---------- */
+.d1 .screen{background:#F6EEFA;color:#1E1A24;font-family:'Onest',sans-serif}
+.d1 .cover{margin:18px 22px 0;aspect-ratio:1;border-radius:34px;background:
+ radial-gradient(circle at 30% 30%,#FFD6C2 0 18%,transparent 40%),
+ radial-gradient(circle at 75% 65%,#B79CF0 0 22%,transparent 52%),
+ radial-gradient(circle at 20% 85%,#F5A9C9 0 14%,transparent 40%),#E7DAF5;position:relative;overflow:hidden}
+.d1 .cover::after{content:"";position:absolute;inset:28%;border-radius:42% 58% 63% 37%/41% 44% 56% 59%;background:#6B4FA0;opacity:.85;mix-blend-mode:multiply}
+.d1 .meta{padding:22px 26px 0;display:flex;justify-content:space-between;align-items:flex-start}
+.d1 h3{font-size:27px;line-height:1.15;font-weight:700}
+.d1 .art{font-size:16px;color:#6E5F80;margin-top:2px}
+.d1 .like{width:48px;height:48px;border-radius:16px;background:#EADDF6;color:#6B4FA0}
+.d1 .prog{padding:14px 26px 0}
+.d1 .prog svg{width:100%;height:22px;display:block}
+.d1 .t{display:flex;justify-content:space-between;font-size:12.5px;color:#6E5F80;margin-top:4px}
+.d1 .ctl{padding:16px 22px 0;display:flex;align-items:center;justify-content:space-between}
+.d1 .ctl .sm{width:40px;height:40px;color:#6E5F80}
+.d1 .ctl .tn{width:58px;height:58px;border-radius:50%;background:#EADDF6;color:#3B2B55}
+.d1 .ctl .pl{width:92px;height:66px;border-radius:26px;background:#6B4FA0;color:#fff}
+.d1 .ctl .pl svg{width:32px;height:32px}
+.d1 .chips{display:flex;gap:8px;padding:22px 22px 0;flex-wrap:wrap}
+.d1 .chips span{border:1px solid #CBBADC;border-radius:10px;padding:6px 12px;font-size:13px;color:#4B3D5E;display:flex;gap:6px;align-items:center}
+.d1 .chips svg{width:16px;height:16px}
+
+/* ---------- 2 Винил ---------- */
+.d2 .screen{background:radial-gradient(120% 70% at 50% 25%,#4A1A22,#1E0B0F 70%);color:#F2E6D2;font-family:'Manrope',sans-serif}
+.d2 .top small{color:#C9A35B;opacity:1}
+.d2 .deck{position:relative;height:300px;margin-top:10px}
+.d2 .rec{position:absolute;left:30px;top:18px;width:262px;height:262px;border-radius:50%;
+ background:radial-gradient(circle,transparent 0 31%,rgba(255,255,255,.06) 31.5%,transparent 32%),
+ repeating-radial-gradient(circle,#141012 0 2px,#1C1719 2px 3px);box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 0 0 4px #0D0A0B;animation:spin 5s linear infinite}
+.d2 .rec::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 12%,rgba(255,255,255,.09) 16%,transparent 22% 60%,rgba(255,255,255,.07) 64%,transparent 70%)}
+.d2 .lbl{position:absolute;inset:35%;border-radius:50%;background:radial-gradient(circle,#1E0B0F 0 7%,#B23A3F 8% 60%,#8E2A30 61%);display:grid;place-items:center;text-align:center;font:700 8px/1.2 'Playfair Display',serif;color:#F2E6D2}
+.d2 .arm{position:absolute;right:22px;top:6px;width:12px;height:200px;transform-origin:6px 6px;transform:rotate(24deg)}
+.d2 .arm::before{content:"";position:absolute;left:4px;top:0;width:4px;height:180px;border-radius:2px;background:linear-gradient(#E3C27E,#9C7A3A)}
+.d2 .arm::after{content:"";position:absolute;left:-2px;bottom:0;width:16px;height:26px;border-radius:3px;background:#2B2224;border:2px solid #C9A35B}
+.d2 .piv{position:absolute;right:13px;top:-3px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#E3C27E 0 30%,#5A4622 32%,#3A2E19)}
+.d2 .meta{text-align:center;padding:6px 24px 0}
+.d2 h3{font:700 32px/1.1 'Playfair Display',serif}
+.d2 .art{color:#C9A35B;font-size:16px;margin-top:6px}
+.d2 .prog{padding:22px 30px 0}
+.d2 .bar{height:2px;background:rgba(242,230,210,.2);position:relative}
+.d2 .bar i{position:absolute;left:0;top:0;height:2px;width:40%;background:#C9A35B}
+.d2 .bar i::after{content:"";position:absolute;right:-6px;top:-5px;width:12px;height:12px;border-radius:50%;background:#E3C27E}
+.d2 .t{display:flex;justify-content:space-between;font-size:12px;color:rgba(242,230,210,.6);margin-top:10px}
+.d2 .ctl{display:flex;align-items:center;justify-content:center;gap:30px;padding-top:14px;color:#C9A35B}
+.d2 .ctl .pl{width:72px;height:72px;border-radius:50%;background:linear-gradient(145deg,#E7C886,#A9843F);color:#2A0F14;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.d2 .ctl .pl svg{width:30px;height:30px}
+.d2 .nx{margin:22px 22px 0;padding-top:14px;border-top:1px solid rgba(201,163,91,.25);font-size:13px;color:rgba(242,230,210,.65)}
+.d2 .nx b{color:#F2E6D2;font-weight:600}
+
+/* ---------- 3 Неон ---------- */
+.d3 .screen{background:linear-gradient(#0E0726,#1D0B3E 60%,#2A0D45);color:#F6EAFF;font-family:'Exo 2',sans-serif}
+.d3 .cover{margin:16px 22px 0;height:250px;border-radius:20px;position:relative;overflow:hidden;background:linear-gradient(#1A0838 0 52%,#120428 52%);box-shadow:0 0 0 1px rgba(59,232,255,.35),0 0 30px rgba(255,62,165,.25)}
+.d3 .sun{position:absolute;left:50%;top:26px;width:150px;height:150px;margin-left:-75px;border-radius:50%;background:linear-gradient(#FFE14D,#FF7A3D 45%,#FF3EA5);
+ -webkit-mask:linear-gradient(#000 0 52%,transparent 52% 56%,#000 56% 64%,transparent 64% 69%,#000 69% 76%,transparent 76% 82%,#000 82% 88%,transparent 88%);
+ mask:linear-gradient(#000 0 52%,transparent 52% 56%,#000 56% 64%,transparent 64% 69%,#000 69% 76%,transparent 76% 82%,#000 82% 88%,transparent 88%)}
+.d3 .floor{position:absolute;left:-50%;right:-50%;bottom:-40px;height:160px;transform:perspective(160px) rotateX(55deg);background:
+ repeating-linear-gradient(90deg,rgba(59,232,255,.8) 0 1.5px,transparent 1.5px 28px),
+ repeating-linear-gradient(0deg,rgba(255,62,165,.8) 0 1.5px,transparent 1.5px 22px)}
+.d3 .eq{display:flex;align-items:flex-end;gap:3px;height:34px;padding:14px 26px 0;box-sizing:content-box}
+.d3 .eq i{flex:1;border-radius:2px;background:linear-gradient(#3BE8FF,#FF3EA5);animation:eq 1.1s ease-in-out infinite alternate}
+.d3 .meta{padding:14px 26px 0}
+.d3 h3{font:400 28px/1.1 'Russo One',sans-serif;text-shadow:0 0 14px rgba(255,62,165,.7)}
+.d3 .art{color:#3BE8FF;font-size:16px;margin-top:4px;text-shadow:0 0 10px rgba(59,232,255,.6)}
+.d3 .prog{padding:18px 26px 0}
+.d3 .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.12)}
+.d3 .bar i{display:block;height:4px;width:58%;border-radius:2px;background:linear-gradient(90deg,#FF3EA5,#3BE8FF);box-shadow:0 0 12px #FF3EA5}
+.d3 .t{display:flex;justify-content:space-between;font-size:12px;color:rgba(246,234,255,.55);margin-top:8px}
+.d3 .ctl{display:flex;align-items:center;justify-content:space-between;padding:12px 26px 0;color:#F6EAFF}
+.d3 .ctl .dim{color:rgba(246,234,255,.5)}
+.d3 .ctl .pl{width:70px;height:70px;border-radius:50%;background:#1A0838;border:2px solid #FF3EA5;box-shadow:0 0 18px #FF3EA5,inset 0 0 14px rgba(255,62,165,.5);color:#fff}
+.d3 .ctl .pl svg{width:30px;height:30px}
+
+/* ---------- 4 Стекло ---------- */
+.d4 .screen{background:#170F22;color:#fff;font-family:'Golos Text',sans-serif}
+.d4 .blobs{position:absolute;inset:0;filter:blur(46px);opacity:.95}
+.d4 .blobs i{position:absolute;border-radius:50%}
+.d4 .blobs i:nth-child(1){width:260px;height:260px;left:-60px;top:40px;background:#FF8A3D}
+.d4 .blobs i:nth-child(2){width:240px;height:240px;right:-70px;top:180px;background:#FF4F8B}
+.d4 .blobs i:nth-child(3){width:280px;height:280px;left:20px;bottom:-60px;background:#4A5CFF}
+.d4 .screen>*:not(.blobs){position:relative}
+.d4 .seg{margin:14px auto 0;display:flex;padding:4px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(20px);font-size:13px}
+.d4 .seg span{padding:6px 16px;border-radius:10px;opacity:.75}
+.d4 .seg span.on{background:rgba(255,255,255,.9);color:#2A1830;opacity:1;font-weight:500}
+.d4 .cover{margin:22px auto 0;width:236px;height:236px;border-radius:28px;background:
+ radial-gradient(circle at 50% 50%,transparent 0 30%,rgba(255,255,255,.9) 30.5% 31.5%,transparent 32% 44%,rgba(255,255,255,.5) 44.5% 45.5%,transparent 46%),
+ linear-gradient(135deg,#2B1B3A,#0E0A16);box-shadow:0 26px 50px -12px rgba(0,0,0,.6)}
+.d4 .glass{position:absolute!important;left:12px;right:12px;bottom:22px;padding:20px 20px 18px;border-radius:30px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.26);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px)}
+.d4 h3{font-size:23px;line-height:1.2;font-weight:700}
+.d4 .art{font-size:15px;opacity:.75;margin-top:2px}
+.d4 .like{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);color:#FF8FB3}
+.d4 .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin-top:18px}
+.d4 .bar i{display:block;height:5px;width:33%;border-radius:3px;background:#fff}
+.d4 .t{display:flex;justify-content:space-between;font-size:12px;opacity:.7;margin-top:7px}
+.d4 .ctl{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.d4 .ctl .dim{opacity:.7}
+.d4 .ctl .pl{width:66px;height:66px;border-radius:50%;background:#fff;color:#2A1830}
+.d4 .ctl .pl svg{width:30px;height:30px}
+
+/* ---------- 5 Кассета ---------- */
+.d5 .screen{background:#E8B84A;color:#2A2118;font-family:'Rubik',sans-serif}
+.d5 .cas{margin:22px auto 0;width:296px;height:190px;border-radius:14px;background:#2C2B2F;position:relative;box-shadow:0 14px 0 -6px rgba(0,0,0,.18),0 20px 30px -10px rgba(60,40,0,.5)}
+.d5 .cas .scr{position:absolute;width:9px;height:9px;border-radius:50%;background:#77757C;box-shadow:inset 0 0 0 2px #4A494E}
+.d5 .paper{position:absolute;left:16px;right:16px;top:14px;height:116px;border-radius:6px;background:#F4ECD9;overflow:hidden}
+.d5 .paper .hand{font:600 24px/1 'Caveat',cursive;color:#1F3A8A;padding:9px 12px 0;white-space:nowrap}
+.d5 .paper .lines{position:absolute;left:12px;right:12px;top:36px;height:1px;background:#C9BFA8;box-shadow:0 0 0 #0000}
+.d5 .paper .stripe{position:absolute;left:0;right:0;top:44px;height:16px;background:linear-gradient(#E0562B 0 50%,#F29A2E 50%)}
+.d5 .win{position:absolute;left:50%;top:66px;width:180px;height:44px;margin-left:-90px;border-radius:22px;background:#3A3036;display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+.d5 .win::before{content:"";position:absolute;left:40px;right:40px;top:10px;bottom:10px;background:#5A3A26;border-radius:4px}
+.d5 .reel{position:relative;width:34px;height:34px;border-radius:50%;background:#F4ECD9;animation:spin 2.4s linear infinite;
+ background:conic-gradient(#F4ECD9 0 10%,#3A3036 10% 23%,#F4ECD9 23% 43%,#3A3036 43% 56%,#F4ECD9 56% 76%,#3A3036 76% 90%,#F4ECD9 90%)}
+.d5 .reel::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#2C2B2F;box-shadow:0 0 0 3px #F4ECD9}
+.d5 .reel.big{box-shadow:0 0 0 6px #5A3A26}
+.d5 .foot{position:absolute;left:58px;right:58px;bottom:0;height:42px;background:#3A393E;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);border-radius:4px 4px 0 0}
+.d5 .meta{padding:22px 26px 0;display:flex;justify-content:space-between;align-items:flex-end}
+.d5 h3{font-size:27px;font-weight:800;line-height:1.1}
+.d5 .art{font-size:16px;margin-top:3px;font-weight:500;color:#5B4520}
+.d5 .cnt{display:flex;gap:3px}
+.d5 .cnt span{width:20px;height:28px;border-radius:4px;background:#2C2B2F;color:#F4ECD9;display:grid;place-items:center;font:500 16px/1 'Rubik',sans-serif}
+.d5 .bar{margin:18px 26px 0;height:8px;border-radius:4px;background:rgba(42,33,24,.18)}
+.d5 .bar i{display:block;height:8px;width:47%;border-radius:4px;background:#2A2118}
+.d5 .t{display:flex;justify-content:space-between;font-size:12.5px;margin:7px 26px 0;color:#5B4520}
+.d5 .keys{display:flex;gap:6px;margin:18px 20px 0}
+.d5 .keys button{flex:1;height:62px;border-radius:8px 8px 10px 10px;background:#F4ECD9;border-bottom:7px solid #B99A55;color:#2A2118;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.d5 .keys button.on{background:#2A2118;color:#F4ECD9;border-bottom-width:3px;transform:translateY(4px);border-bottom-color:#000}
+
+/* ---------- 6 Типографика ---------- */
+.d6 .screen{background:#1E37EE;color:#fff;font-family:'Unbounded',sans-serif}
+.d6 .head{padding:20px 24px 0;display:flex;justify-content:space-between;font-size:13px}
+.d6 .head span:last-child{opacity:.65}
+.d6 h3{padding:28px 20px 0;font-size:62px;line-height:.92;font-weight:800;letter-spacing:-.045em;word-break:break-word}
+.d6 .alb{display:flex;align-items:center;gap:12px;padding:22px 24px 0;font-size:12.5px;line-height:1.35}
+.d6 .alb i{width:46px;height:46px;border-radius:6px;background:linear-gradient(135deg,#FFE45C,#FF7AB6);flex:none}
+.d6 .alb b{font-weight:400;font-size:15px}
+.d6 .alb small{opacity:.65;display:block}
+.d6 .time{padding:28px 24px 0;display:flex;align-items:baseline;gap:8px}
+.d6 .time b{font-size:44px;font-weight:800;letter-spacing:-.03em}
+.d6 .time span{opacity:.6;font-size:14px}
+.d6 .bar{margin:10px 24px 0;height:2px;background:rgba(255,255,255,.3)}
+.d6 .bar i{display:block;height:6px;margin-top:-2px;width:39%;background:#fff}
+.d6 .ctl{display:flex;align-items:center;gap:12px;padding:24px 24px 0}
+.d6 .ctl button{width:58px;height:58px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6)}
+.d6 .ctl .pl{width:84px;height:84px;background:#fff;color:#1E37EE;border:0}
+.d6 .ctl .pl svg{width:34px;height:34px}
+.d6 .ctl .sp{flex:1}
+.d6 .ctl .dim{border:0;width:36px;opacity:.7}
+
+/* ---------- 7 Волна ---------- */
+.d7 .screen{background:radial-gradient(90% 55% at 50% 30%,#123A5C,#07182A 75%);color:#E4F1F8;font-family:'Montserrat',sans-serif}
+.d7 .orb{position:relative;width:250px;height:250px;margin:22px auto 0;display:grid;place-items:center}
+.d7 .orb i{position:absolute;border-radius:50%;border:1px solid rgba(70,224,195,.25)}
+.d7 .orb i:nth-child(1){inset:0;animation:pulse 3s ease-out infinite}
+.d7 .orb i:nth-child(2){inset:14px;border-color:rgba(70,224,195,.4)}
+.d7 .orb .disc{width:190px;height:190px;border-radius:50%;background:
+ radial-gradient(circle at 50% 50%,#07182A 0 6%,transparent 6.5%),
+ conic-gradient(from 200deg,#46E0C3,#2B7DB8,#7B5CE0,#E05C9B,#46E0C3);box-shadow:0 0 50px rgba(70,224,195,.35)}
+.d7 .meta{text-align:center;padding:18px 24px 0}
+.d7 h3{font:700 25px/1.15 'Montserrat Alternates',sans-serif}
+.d7 .art{font-size:15px;color:#46E0C3;margin-top:4px;font-weight:500}
+.d7 .wave{display:flex;align-items:center;gap:2px;height:56px;margin:20px 24px 0}
+.d7 .wave i{flex:1;border-radius:2px;background:#2D4A66}
+.d7 .wave i.p{background:#46E0C3}
+.d7 .t{display:flex;justify-content:space-between;font-size:12px;color:rgba(228,241,248,.6);margin:6px 24px 0}
+.d7 .ctl{display:flex;align-items:center;justify-content:space-between;padding:12px 30px 0}
+.d7 .ctl .dim{color:rgba(228,241,248,.55)}
+.d7 .ctl .pl{width:70px;height:70px;border-radius:50%;background:#46E0C3;color:#07182A;box-shadow:0 10px 30px -6px rgba(70,224,195,.6)}
+.d7 .ctl .pl svg{width:30px;height:30px}
+.d7 .tools{display:flex;justify-content:space-around;margin:20px 26px 0;padding:10px 0;border-radius:18px;background:rgba(255,255,255,.06);font-size:11.5px;color:rgba(228,241,248,.75)}
+.d7 .tools span{display:flex;flex-direction:column;align-items:center;gap:3px}
+.d7 .tools svg{width:20px;height:20px;color:#46E0C3}
+
+.qlist{list-style:none}
+.d3 .qlist{margin:22px 22px 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(59,232,255,.3);font-size:13.5px}
+.d3 .qlist li{display:flex;justify-content:space-between;padding:4px 0;color:rgba(246,234,255,.85)}
+.d3 .qlist li span:last-child{color:#3BE8FF}
+.d5 .qlist{margin:20px 20px 0;padding:10px 14px;background:#F4ECD9;border-radius:8px;font:600 20px/1.35 'Caveat',cursive;color:#1F3A8A}
+.d5 .qlist li{border-bottom:1px solid #D8CDB4}
+.d5 .qlist li:last-child{border:0}
+.d6 .qh{padding:30px 24px 6px;font-size:12.5px;opacity:.65}
+.d6 .qlist{padding:0 24px;font-size:14px}
+.d6 .qlist li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.22)}
+.d6 .qlist li span:last-child{opacity:.6;font-size:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes eq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.d3 .eq i{transform-origin:bottom}
+@keyframes pulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.12);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><rect fill="currentColor" x="6" y="5" width="4" height="14" rx="1.2"/><rect fill="currentColor" x="14" y="5" width="4" height="14" rx="1.2"/></symbol>
+ <symbol id="prev" viewBox="0 0 24 24"><rect fill="currentColor" x="5" y="5.5" width="2.4" height="13" rx="1"/><path fill="currentColor" d="M19 6.6v10.8a1 1 0 0 1-1.55.83L9.6 12.83a1 1 0 0 1 0-1.66l7.85-5.4A1 1 0 0 1 19 6.6z"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><rect fill="currentColor" x="16.6" y="5.5" width="2.4" height="13" rx="1"/><path fill="currentColor" d="M5 6.6v10.8a1 1 0 0 0 1.55.83l7.85-5.4a1 1 0 0 0 0-1.66l-7.85-5.4A1 1 0 0 0 5 6.6z"/></symbol>
+ <symbol id="shuffle" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 4h4v4M4 20 20 4M20 16v4h-4M14.5 14.5 20 20M4 4l5 5"/></symbol>
+ <symbol id="repeat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m17 2 3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></symbol>
+ <symbol id="heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 20.3s-7.3-4.4-9.2-9A5.2 5.2 0 0 1 12 6.4a5.2 5.2 0 0 1 9.2 4.9c-1.9 4.6-9.2 9-9.2 9z"/></symbol>
+ <symbol id="heart-o" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 20.3s-7.3-4.4-9.2-9A5.2 5.2 0 0 1 12 6.4a5.2 5.2 0 0 1 9.2 4.9c-1.9 4.6-9.2 9-9.2 9z"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="more" viewBox="0 0 24 24"><circle fill="currentColor" cx="12" cy="5" r="1.8"/><circle fill="currentColor" cx="12" cy="12" r="1.8"/><circle fill="currentColor" cx="12" cy="19" r="1.8"/></symbol>
+ <symbol id="queue" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6h12M4 12h12M4 18h7"/><path fill="currentColor" d="M15 15v6l5-3z"/></symbol>
+ <symbol id="lyrics" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 6h14M5 11h14M5 16h9"/></symbol>
+ <symbol id="timer" viewBox="0 0 24 24"><circle fill="none" stroke="currentColor" stroke-width="2" cx="12" cy="13" r="8"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 9v4l2.5 2M9 2h6"/></symbol>
+ <symbol id="eq" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 4v16M12 4v16M18 4v16"/><circle fill="currentColor" cx="6" cy="14" r="2.6"/><circle fill="currentColor" cx="12" cy="8" r="2.6"/><circle fill="currentColor" cx="18" cy="16" r="2.6"/></symbol>
+ <symbol id="sbar" viewBox="0 0 44 12"><path fill="currentColor" d="M0 11h2.5V8H0zM4 11h2.5V6H4zM8 11h2.5V3.5H8zM12 11h2.5V1H12z"/><path fill="currentColor" d="M22.5 11 18 5.6a7 7 0 0 1 9 0z"/><rect fill="none" stroke="currentColor" x="31" y="2" width="11" height="8" rx="2"/><rect fill="currentColor" x="32.5" y="3.5" width="6.5" height="5" rx="1"/></symbol>
+</svg>
+
+<header class="intro">
+ <h1>МузПлеер: выберите дизайн</h1>
+ <p>Семь вариантов экрана «Сейчас играет». Внутри у всех одно и то же: библиотека, очередь, эквалайзер, таймер сна, тексты песен, русский и английский интерфейс. Отличается только внешний вид. Ниже пример того, как плеер разбирает названия файлов.</p>
+ <div class="parse">
+  <div><code>03. Кино - Группа крови.mp3</code><span class="arr">→</span><span>исполнитель <b>Кино</b>, песня <b>Группа крови</b>, трек <b>3</b></span></div>
+  <div><code>Êèíî - Ãðóïïà êðîâè</code><span class="arr">→</span><span>чинит кодировку cp1251: <b>Кино — Группа крови</b></span></div>
+  <div><code>Karma Police (Radiohead).flac</code><span class="arr">→</span><span>исполнитель <b>Radiohead</b>, песня <b>Karma Police</b></span></div>
+  <div><code>Земфира_–_Искала_[2000].mp3</code><span class="arr">→</span><span>исполнитель <b>Земфира</b>, песня <b>Искала</b>, год <b>2000</b></span></div>
+ </div>
+</header>
+
+<main class="grid">
+
+<!-- 1 -->
+<figure>
+<div class="phone d1"><div class="screen">
+ <div class="sb"><span>12:30</span><svg><use href="#sbar"/></svg></div>
+ <div class="top"><button aria-label="Свернуть"><svg class="i"><use href="#down"/></svg></button><small>Из папки «Русский рок»</small><button aria-label="Ещё"><svg class="i"><use href="#more"/></svg></button></div>
+ <div class="cover"></div>
+ <div class="meta"><div><h3>Искала</h3><div class="art">Земфира</div></div><button class="like" aria-label="В избранное"><svg class="i"><use href="#heart"/></svg></button></div>
+ <div class="prog">
+  <svg viewBox="0 0 290 22" preserveAspectRatio="none"><path d="M2 11 q6-8 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0" fill="none" stroke="#6B4FA0" stroke-width="4" stroke-linecap="round"/><line x1="128" y1="11" x2="288" y2="11" stroke="#DCCCEA" stroke-width="4" stroke-linecap="round"/><rect x="123" y="1" width="5" height="20" rx="2.5" fill="#6B4FA0"/></svg>
+  <div class="t"><span>1:42</span><span>3:58</span></div>
+ </div>
+ <div class="ctl">
+  <button class="sm" aria-label="Перемешать"><svg class="i"><use href="#shuffle"/></svg></button>
+  <button class="tn" aria-label="Предыдущая"><svg class="i"><use href="#prev"/></svg></button>
+  <button class="pl" aria-label="Пауза"><svg class="i"><use href="#pause"/></svg></button>
+  <button class="tn" aria-label="Следующая"><svg class="i"><use href="#next"/></svg></button>
+  <button class="sm" aria-label="Повтор"><svg class="i"><use href="#repeat"/></svg></button>
+ </div>
+ <div class="chips"><span><svg><use href="#lyrics"/></svg>Текст</span><span><svg><use href="#queue"/></svg>Очередь</span><span><svg><use href="#timer"/></svg>Сон</span></div>
+ <div class="gest"></div>
+</div></div>
+<figcaption><h2><span>1</span>Material You</h2><p>Родной стиль Android 12+. Цвета берутся из обложки, волнистая полоса прогресса, крупные мягкие кнопки.</p></figcaption>
+</figure>
+
+<!-- 2 -->
+<figure>
+<div class="phone d2"><div class="screen">
+ <div class="sb"><span>12:30</span><svg><use href="#sbar"/></svg></div>
+ <div class="top"><button aria-label="Свернуть"><svg class="i"><use href="#down"/></svg></button><small>Альбом «Группа крови», 1988</small><button aria-label="Ещё"><svg class="i"><use href="#more"/></svg></button></div>
+ <div class="deck"><div class="rec"><div class="lbl">КИНО<br>сторона А</div></div><div class="piv"></div><div class="arm"></div></div>
+ <div class="meta"><h3>Группа крови</h3><div class="art">Кино</div></div>
+ <div class="prog"><div class="bar"><i></i></div><div class="t"><span>1:52</span><span>4:46</span></div></div>
+ <div class="ctl">
+  <button aria-label="Предыдущая"><svg class="i"><use href="#prev"/></svg></button>
+  <button class="pl" aria-label="Пауза"><svg class="i"><use href="#pause"/></svg></button>
+  <button aria-label="Следующая"><svg class="i"><use href="#next"/></svg></button>
+ </div>
+ <div class="nx">Следующая: <b>Сплин, «Выхода нет»</b></div>
+ <div class="gest"></div>
+</div></div>
+<figcaption><h2><span>2</span>Винил</h2><p>Тёплый проигрыватель: пластинка крутится, пока играет музыка, звукосниматель отходит на паузе. Бордо и латунь.</p></figcaption>
+</figure>
+
+<!-- 3 -->
+<figure>
+<div class="phone d3"><div class="screen">
+ <div class="sb"><span>12:30</span><svg><use href="#sbar"/></svg></div>
+ <div class="top"><button aria-label="Свернуть"><svg class="i"><use href="#down"/></svg></button><small>Плейлист «Ночная дорога»</small><button aria-label="Ещё"><svg class="i"><use href="#more"/></svg></button></div>
+ <div class="cover"><div class="sun"></div><div class="floor"></div></div>
+ <div class="eq" id="eq3"></div>
+ <div class="meta"><h3>Instant Crush</h3><div class="art">Daft Punk</div></div>
+ <div class="prog"><div class="bar"><i></i></div><div class="t"><span>3:12</span><span>5:37</span></div></div>
+ <div class="ctl">
+  <button class="dim" aria-label="Перемешать"><svg class="i"><use href="#shuffle"/></svg></button>
+  <button aria-label="Предыдущая"><svg class="i"><use href="#prev"/></svg></button>
+  <button class="pl" aria-label="Пауза"><svg class="i"><use href="#pause"/></svg></button>
+  <button aria-label="Следующая"><svg class="i"><use href="#next"/></svg></button>
+  <button class="dim" aria-label="Повтор"><svg class="i"><use href="#repeat"/></svg></button>
+ </div>
+ <ul class="qlist"><li><span>Сплин, «Выхода нет»</span><span>3:37</span></li><li><span>Get Lucky, Daft Punk</span><span>6:09</span></li></ul>
+ <div class="gest"></div>
+</div></div>
+<figcaption><h2><span>3</span>Неон</h2><p>Синтвейв из 80-х: светящиеся линии, закатное солнце, живой спектр под обложкой пляшет в такт.</p></figcaption>
+</figure>
+
+<!-- 4 -->
+<figure>
+<div class="phone d4"><div class="screen">
+ <div class="blobs"><i></i><i></i><i></i></div>
+ <div class="sb"><span>12:30</span><svg><use href="#sbar"/></svg></div>
+ <div class="seg"><span class="on">Песня</span><span>Текст</span><span>Очередь</span></div>
+ <div class="cover"></div>
+ <div class="glass">
+  <div class="row"><div><h3>Do I Wanna Know?</h3><div class="art">Arctic Monkeys</div></div><button class="like" aria-label="В избранном"><svg class="i" style="width:20px;height:20px"><use href="#heart"/></svg></button></div>
+  <div class="bar"><i></i></div><div class="t"><span>1:31</span><span>4:32</span></div>
+  <div class="ctl">
+   <button class="dim" aria-label="Перемешать"><svg class="i"><use href="#shuffle"/></svg></button>
+   <button aria-label="Предыдущая"><svg class="i" style="width:30px;height:30px"><use href="#prev"/></svg></button>
+   <button class="pl" aria-label="Пауза"><svg class="i"><use href="#pause"/></svg></button>
+   <button aria-label="Следующая"><svg class="i" style="width:30px;height:30px"><use href="#next"/></svg></button>
+   <button class="dim" aria-label="Повтор"><svg class="i"><use href="#repeat"/></svg></button>
+  </div>
+ </div>
+ <div class="gest"></div>
+</div></div>
+<figcaption><h2><span>4</span>Стекло</h2><p>Матовое стекло поверх размытых цветов обложки. Фон меняется с каждой песней. Вкладки: песня, текст, очередь.</p></figcaption>
+</figure>
+
+<!-- 5 -->
+<figure>
+<div class="phone d5"><div class="screen">
+ <div class="sb"><span>12:30</span><svg><use href="#sbar"/></svg></div>
+ <div class="top"><button aria-label="Свернуть"><svg class="i"><use href="#down"/></svg></button><small>Сторона А, трек 4</small><button aria-label="Ещё"><svg class="i"><use href="#more"/></svg></button></div>
+ <div class="cas">
+  <i class="scr" style="left:7px;top:7px"></i><i class="scr" style="right:7px;top:7px"></i><i class="scr" style="left:7px;bottom:7px"></i><i class="scr" style="right:7px;bottom:7px"></i>
+  <div class="paper"><div class="hand">Сплин — Выхода нет</div><div class="stripe"></div></div>
+  <div class="win"><div class="reel big"></div><div class="reel"></div></div>
+  <div class="foot"></div>
+ </div>
+ <div class="meta"><div><h3>Выхода нет</h3><div class="art">Сплин</div></div><div class="cnt" aria-label="Счётчик 01:42"><span>0</span><span>1</span><span>4</span><span>2</span></div></div>
+ <div class="bar"><i></i></div><div class="t"><span>1:42</span><span>3:37</span></div>
+ <div class="keys">
+  <button aria-label="Предыдущая"><svg class="i"><use href="#prev"/></svg></button>
+  <button class="on" aria-label="Играет"><svg class="i"><use href="#play"/></svg></button>
+  <button aria-label="Пауза"><svg class="i"><use href="#pause"/></svg></button>
+  <button aria-label="Следующая"><svg class="i"><use href="#next"/></svg></button>
+  <button aria-label="Перемешать"><svg class="i"><use href="#shuffle"/></svg></button>
+ </div>
+ <ul class="qlist"><li>5. Земфира — Искала</li><li>6. Кино — Звезда по имени Солнце</li><li>7. Daft Punk — Get Lucky</li></ul>
+ <div class="gest"></div>
+</div></div>
+<figcaption><h2><span>5</span>Кассета</h2><p>Магнитофон 90-х: бобины крутятся, название подписано от руки, кнопки нажимаются, как клавиши деки.</p></figcaption>
+</figure>
+
+<!-- 6 -->
+<figure>
+<div class="phone d6"><div class="screen">
+ <div class="sb"><span>12:30</span><svg><use href="#sbar"/></svg></div>
+ <div class="head"><span>Radiohead</span><span>6 из 12</span></div>
+ <h3>Karma Police</h3>
+ <div class="alb"><i></i><div><b>OK Computer</b><small>1997, альбом</small></div></div>
+ <div class="time"><b>1:42</b><span>из 4:21</span></div>
+ <div class="bar"><i></i></div>
+ <div class="ctl">
+  <button aria-label="Предыдущая"><svg class="i"><use href="#prev"/></svg></button>
+  <button class="pl" aria-label="Пауза"><svg class="i"><use href="#pause"/></svg></button>
+  <button aria-label="Следующая"><svg class="i"><use href="#next"/></svg></button>
+  <span class="sp"></span>
+  <button class="dim" aria-label="Очередь"><svg class="i"><use href="#queue"/></svg></button>
+ </div>
+ <div class="qh">Дальше</div>
+ <ul class="qlist"><li><span>Владивосток 2000</span><span>Мумий Тролль</span></li><li><span>Do I Wanna Know?</span><span>Arctic Monkeys</span></li><li><span>Искала</span><span>Земфира</span></li></ul>
+ <div class="gest"></div>
+</div></div>
+<figcaption><h2><span>6</span>Крупный шрифт</h2><p>Главное здесь название песни, набранное во весь экран. Один цвет фона, никаких лишних деталей. Читается издалека.</p></figcaption>
+</figure>
+
+<!-- 7 -->
+<figure>
+<div class="phone d7"><div class="screen">
+ <div class="sb"><span>12:30</span><svg><use href="#sbar"/></svg></div>
+ <div class="top"><button aria-label="Свернуть"><svg class="i"><use href="#down"/></svg></button><small>Вся музыка</small><button aria-label="Ещё"><svg class="i"><use href="#more"/></svg></button></div>
+ <div class="orb"><i></i><i></i><div class="disc"></div></div>
+ <div class="meta"><h3>Владивосток 2000</h3><div class="art">Мумий Тролль</div></div>
+ <div class="wave" id="wave7"></div>
+ <div class="t"><span>1:08</span><span>2:41</span></div>
+ <div class="ctl">
+  <button class="dim" aria-label="Перемешать"><svg class="i"><use href="#shuffle"/></svg></button>
+  <button aria-label="Предыдущая"><svg class="i"><use href="#prev"/></svg></button>
+  <button class="pl" aria-label="Пауза"><svg class="i"><use href="#pause"/></svg></button>
+  <button aria-label="Следующая"><svg class="i"><use href="#next"/></svg></button>
+  <button class="dim" aria-label="Повтор"><svg class="i"><use href="#repeat"/></svg></button>
+ </div>
+ <div class="tools"><span><svg><use href="#eq"/></svg>Эквалайзер</span><span><svg><use href="#timer"/></svg>Таймер</span><span><svg><use href="#lyrics"/></svg>Текст</span></div>
+ <div class="gest"></div>
+</div></div>
+<figcaption><h2><span>7</span>Волна</h2><p>Прогресс показан формой звука самой песни: видно, где тихо, а где припев. Глубокий синий и бирюза.</p></figcaption>
+</figure>
+
+</main>
+
+<script>
+// спектр для «Неона»
+const eq=document.getElementById('eq3');
+for(let k=0;k<28;k++){const b=document.createElement('i');b.style.height=(30+Math.abs(Math.sin(k*1.7))*70)+'%';b.style.animationDelay=(-(k*0.37)%1.1)+'s';b.style.animationDuration=(0.7+(k%5)*0.12)+'s';eq.appendChild(b)}
+// форма волны для «Волны»
+const w=document.getElementById('wave7');
+for(let k=0;k<52;k++){const b=document.createElement('i');const h=18+Math.abs(Math.sin(k*0.55)*Math.cos(k*0.23))*70+((k*37)%17);b.style.height=Math.min(h,100)+'%';if(k<22)b.className='p';w.appendChild(b)}
+</script>
+</body>
+</html>
