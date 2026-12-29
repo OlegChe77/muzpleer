@@ -14,6 +14,25 @@ An Android music player styled as a cassette tape. It plays music from your phon
 
 **[⬇ Download the latest version (zip)](https://github.com/OlegChe77/muzpleer/releases/latest/download/MuzPleer.zip)** (`MuzPleer.zip`, about 2.5 MB, contains the APK)
 
+## What it looks like
+
+These are drawings based on the app’s own layout and colours, not phone screenshots.
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%"><img src="docs/screens/library.png" width="200" alt="Library: Songs from the phone and USB drives"><br><b>Library</b><br><sub>Songs from the phone and USB drives</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screens/cassette.png" width="200" alt="Cassette: Spinning reels, song on the label"><br><b>Cassette</b><br><sub>Spinning reels, song on the label</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screens/radio.png" width="200" alt="Radio: Russian stations in one tap"><br><b>Radio</b><br><sub>Russian stations in one tap</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screens/equalizer.png" width="200" alt="Equalizer: 10 bands, presets, bass"><br><b>Equalizer</b><br><sub>10 bands, presets, bass</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="25%"><img src="docs/screens/karaoke.png" width="200" alt="Karaoke: Synced lyrics, vocals removed"><br><b>Karaoke</b><br><sub>Synced lyrics, vocals removed</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screens/settings.png" width="200" alt="Settings: Theme, text size, USB music"><br><b>Settings</b><br><sub>Theme, text size, USB music</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screens/night-library.png" width="200" alt="Night theme: The library in dark colours"><br><b>Night theme</b><br><sub>The library in dark colours</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screens/night-cassette.png" width="200" alt="Night cassette: Easy on the eyes in the dark"><br><b>Night cassette</b><br><sub>Easy on the eyes in the dark</sub></td>
+  </tr>
+</table>
+
 ## Features
 
 - **Local library:** songs, artists, albums and folders, sorting, an alphabet strip and favourites. Titles are built from tags, file and folder names. Tags in legacy Cyrillic encodings (cp1251, KOI8-R, cp866) are fixed.

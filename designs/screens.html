@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>МузПлеер — рисунки экранов для README</title>
+<!--
+Рисунки повторяют экраны плеера по размерам и цветам из app/src/main/java/ru/muzpleer/ui (1 dp = 1 px).
+Один экран: screens.html?s=library. Без параметра — все сразу.
+Снять в PNG: chrome --headless --allow-file-access-from-files --window-size=392,850 --force-device-scale-factor=2 --screenshot=library.png "screens.html?s=library"
+-->
+<style>
+@font-face{font-family:Rubik;src:url(../app/src/main/res/font/rubik.ttf);font-weight:300 900}
+@font-face{font-family:Hand;src:url(../app/src/main/res/font/caveat.ttf);font-weight:400 700}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#cfc9bb;display:flex;flex-wrap:wrap;gap:24px;font-family:Rubik}
+body.one{background:none;display:block;overflow:hidden}
+.scr{--bg:#E8B84A;--ink:#2A2118;--brown:#5B4520;--paper:#F4ECD9;--line:#D8CDB4;--key:#B99A55;--pen:#1F3A8A;--red:#E0562B;--soft:rgba(244,236,217,.7);
+ --cream:#F4ECD9;--shell:#2C2B2F;--orange:#F29A2E;
+ position:relative;width:392px;height:850px;overflow:hidden;background:var(--bg);color:var(--ink);line-height:1.2}
+.scr.night{--bg:#1F1C19;--ink:#F1E6CC;--brown:#C4AE84;--paper:#35302A;--line:#4A433A;--key:#0F0D0B;--pen:#9DB4F2;--red:#F0784F;--soft:rgba(53,48,42,.7)}
+.sb{height:28px;padding:8px 20px 0;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:500}
+.sb svg{width:46px;height:12px}
+.nav{position:absolute;left:50%;bottom:8px;width:120px;height:4px;margin-left:-60px;border-radius:2px;background:var(--ink);opacity:.55;z-index:9}
+.r{display:flex;align-items:center}
+.g{flex:1;min-width:0}
+.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+svg.i{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.ib{width:48px;height:48px;display:grid;place-items:center;flex:none}
+.hand{font-family:Hand;font-weight:700}
+.key{position:relative;height:62px;flex:1;border-radius:8px 8px 10px 10px;background:var(--key);padding-bottom:7px}
+.key>div{height:100%;border-radius:8px 8px 10px 10px;background:var(--paper);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:15px}
+.key.on{background:linear-gradient(transparent 4px,#000 4px);padding:4px 0 3px}
+.key.on>div{background:var(--ink);color:var(--paper)}
+.tabs{display:flex;gap:6px;padding:0 16px;margin-bottom:6px}
+.tabs .key{flex:none;width:100px;height:48px}
+.tabs .key.w{width:132px}
+.trk{display:flex;align-items:center;padding:7px 4px 7px 20px}
+.trk b{display:block;font-size:18.5px;font-weight:500}
+.trk small{display:block;font-size:15px;color:var(--brown)}
+.trk i{font-style:normal;font-size:13px;color:var(--brown);padding-left:8px}
+.trk .ib{color:var(--brown)}
+.trk.cur b{font-weight:700;color:var(--red)}
+.cov{width:52px;height:52px;margin-right:14px;flex:none}
+.abc{width:28px;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;font-size:11px;font-weight:700;color:var(--brown);height:532px}
+.mini{position:absolute;left:10px;right:10px;bottom:32px;border-radius:18px;background:var(--shell);color:var(--cream);padding:11px 6px 13px 12px;display:flex;align-items:center}
+.mini .p{position:absolute;left:14px;right:14px;bottom:5px;height:3px;border-radius:2px;background:rgba(244,236,217,.15)}
+.mini .p i{display:block;height:3px;background:var(--orange)}
+.st{display:flex;align-items:center;gap:14px;padding:13px 20px;font-size:18.5px;font-weight:500;line-height:24px}
+.st svg{color:var(--brown)}
+.st.cur{color:var(--red);font-weight:700}.st.cur svg{color:var(--red)}
+.st small{font-size:14px;color:var(--brown);font-weight:400}
+.tile{flex:1;border-radius:14px;background:var(--soft);padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;font-weight:500;white-space:nowrap}
+.tile svg{width:25px;height:25px}
+.tile.on,.kar.on{background:var(--ink);color:var(--paper)}
+.kar{border-radius:14px;background:var(--soft);padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500}
+.kar small{font-size:13px;font-weight:400;color:var(--brown)}
+.kar.on small{color:inherit;opacity:.8}
+.cnt{display:flex;gap:3px;padding-bottom:4px}
+.cnt i{width:21px;height:29px;border-radius:4px;background:var(--shell);color:var(--cream);font:500 16px/29px Rubik;text-align:center}
+.seek{position:relative;height:28px}
+.seek i{position:absolute;left:0;top:10px;height:8px;border-radius:4px;background:var(--ink)}
+.seek u{position:absolute;top:5px;width:18px;height:18px;border-radius:50%;background:var(--ink)}
+.lyr{margin:6px 22px;height:258px;border-radius:16px;background:var(--shell);padding:7px;color:#2A2118}
+.lyr>div{height:100%;border-radius:10px;background:var(--cream);overflow:hidden;display:flex;flex-direction:column}
+.lyr p{font:600 25px/27px Hand;padding:3px 14px;color:rgba(42,33,24,.82)}
+.lyr p.old{color:rgba(42,33,24,.38)}
+.lyr p.now{color:#1F3A8A;font-weight:700;transform:scale(1.12);transform-origin:0 50%}
+.chip{border-radius:20px;background:#2A2118;color:var(--cream);font-size:12px;font-weight:500;padding:5px 10px;display:flex;align-items:center;gap:4px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.32)}
+.sheet{position:absolute;left:0;right:0;bottom:0;border-radius:28px 28px 0 0;background:var(--paper);padding-bottom:36px}
+.sheet .h{width:32px;height:4px;border-radius:2px;background:var(--brown);margin:14px auto 12px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts span{border-radius:10px;background:var(--line);font-size:14px;font-weight:500;padding:8px 12px;line-height:17px}
+.opts .on{background:var(--ink);color:var(--paper)}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--ink);flex:none;position:relative}
+.sw::after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--paper)}
+.sw.off{background:var(--line);border:2px solid var(--brown)}
+.sw.off::after{left:6px;top:6px;width:16px;height:16px;background:var(--brown)}
+.fr{margin:0 16px;border-radius:14px;background:var(--shell);color:var(--cream);padding:4px 14px;display:flex;align-items:center;font-size:13px}
+.fr b{width:58px;font-size:21px}.fr span{width:52px;text-align:right}
+.sec{font:700 28px/34px Hand;padding:18px 0 6px 24px}
+.card{margin:0 14px;border-radius:16px;background:var(--paper);padding:6px 0}
+.ln{display:flex;align-items:center;gap:14px;padding:13px 16px;font-size:16.5px;font-weight:500}
+.ln small{font-size:14px;font-weight:400;color:var(--brown);white-space:nowrap;margin-right:-14px}
+.ln svg:last-child{color:var(--brown)}
+.ch{padding:10px 16px;font-size:16.5px;font-weight:500}
+.ch small{display:block;font-size:13.5px;font-weight:400;color:var(--brown)}
+.ch .opts{margin-top:8px}.ch .opts span{font-size:14.5px}
+</style>
+</head>
+<body>
+<script>
+const P={
+search:'M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
+sort:'M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z',
+gear:'M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z',
+more:'M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+play:'M8 5v14l11-7z',pause:'M6 19h4V5H6v14zm8-14v14h4V5h-4z',next:'M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z',prev:'M6 6h2v12H6zm3.5 6l8.5 6V6z',
+shuffle:'M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z',
+repeat:'M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z',
+heart:'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
+queue:'M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z',
+eq:'M10 20h4V4h-4v16zm-6 0h4v-8H4v8zM16 9v11h4V9h-4z',
+moon:'M12.3 4.9c.4-.2.6-.7.5-1.1s-.6-.8-1.1-.8C6.8 3.1 3 7.1 3 12c0 5 4 9 9 9 3.8 0 7.1-2.4 8.4-5.9.2-.4 0-.9-.4-1.2s-.9-.2-1.2.1c-1 .9-2.3 1.4-3.7 1.4-3.1 0-5.7-2.5-5.7-5.7 0-1.9 1.1-3.8 2.9-4.8z',
+mic:'M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z',
+down:'M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z',right:'M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z',
+radio:'M3.24 6.15C2.51 6.43 2 7.17 2 8v12c0 1.1.89 2 2 2h16c1.11 0 2-.9 2-2V8c0-1.11-.89-2-2-2H8.3l8.26-3.34L15.88 1 3.24 6.15zM7 20c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-8h-2v-2h-2v2H4V8h16v4z',
+usb:'M15 7v4h1v2h-3V5h2l-3-4-3 4h2v8H8v-2.07c.7-.37 1.2-1.08 1.2-1.93 0-1.21-.99-2.2-2.2-2.2S4.8 7.79 4.8 9c0 .85.5 1.56 1.2 1.93V13c0 1.11.89 2 2 2h3v3.05c-.71.37-1.2 1.1-1.2 1.95 0 1.22.99 2.2 2.2 2.2s2.2-.98 2.2-2.2c0-.85-.49-1.58-1.2-1.95V15h3c1.11 0 2-.89 2-2v-2h1V7h-4z',
+folder:'M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z',
+folderAdd:'M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z',
+refresh:'M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
+};
+const ic=(n,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${
+ n==='speed'?'<path d="M5.6 18.5a9 9 0 1 1 12.8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10.6 14.4 17 8l-3.6 8a2 2 0 1 1-2.8-1.6z"/>':
+ n==='micoff'?`<path d="${P.mic}"/><path d="M4 3l17 17" stroke="#2A2118" stroke-width="4"/><path d="M3.5 4.5l16 16" stroke="currentColor" stroke-width="2"/>`:
+ `<path fill-rule="evenodd" d="${P[n]}"/>`}</svg>`;
+const hub=(x,y,r,a=20)=>{let s=`<circle cx="${x}" cy="${y}" r="${r}" fill="#F4ECD9"/><circle cx="${x}" cy="${y}" r="${r*.58}" fill="#2C2B2F"/>`;
+ for(let k=0;k<3;k++){const t=(a+k*120)*Math.PI/180,c=Math.cos(t),d=Math.sin(t);
+  s+=`<line x1="${x+r*.3*c}" y1="${y+r*.3*d}" x2="${x+r*.62*c}" y2="${y+r*.62*d}" stroke="#F4ECD9" stroke-width="${r*.28}"/>`}
+ return s};
+let uid=0;
+function cassette(label,dur,p){
+ const id='w'+uid++,rl=44-27*p,rr=17+27*p;let rings='';
+ for(let r=21;r<44;r+=5){if(r<rl)rings+=`<circle cx="90" cy="97" r="${r}"/>`;if(r<rr)rings+=`<circle cx="206" cy="97" r="${r}"/>`}
+ const fs=Math.max(15,Math.min(24,240/(label.length*.44)));
+ return `<svg viewBox="0 0 296 190" style="display:block;width:348px;margin:6px 22px">
+ <defs><clipPath id="${id}"><rect x="58" y="72" width="180" height="50" rx="25"/></clipPath>
+ <linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="110" y1="72" x2="150" y2="122"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+ <rect y="7" width="296" height="183" rx="14" opacity=".18"/><rect width="296" height="183" rx="14" fill="#2C2B2F"/>
+ ${[[12,12],[284,12],[12,171],[284,171]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.6" fill="#77757C"/><path d="M${x-3} ${y}h6" stroke="#2C2B2F" stroke-width="1.4"/>`).join('')}
+ <rect x="16" y="12" width="264" height="122" rx="6" fill="#F4ECD9"/><path d="M26 44H270" stroke="#D8CDB4"/>
+ <path d="M16 50h264v6H16z" fill="#E0562B"/><path d="M16 56h264v6H16z" fill="#F29A2E"/>
+ <g clip-path="url(#${id})"><rect x="58" y="72" width="180" height="50" fill="#3A3036"/><circle cx="90" cy="97" r="${rl}" fill="#5A3A26"/><circle cx="206" cy="97" r="${rr}" fill="#5A3A26"/>
+ <g fill="none" stroke="#452C1C" stroke-width=".8">${rings}</g><rect x="58" y="72" width="180" height="50" fill="url(#${id}g)"/></g>
+ ${hub(90,97,14)}${hub(206,97,14,55)}
+ <path d="M66 183 78 150H218L230 183z" fill="#3A393E"/><circle cx="104" cy="168" r="4" fill="#2C2B2F"/><circle cx="192" cy="168" r="4" fill="#2C2B2F"/><rect x="140" y="162" width="16" height="10" fill="#2C2B2F"/>
+ <text x="26" y="36" font-family="Hand" font-weight="600" font-size="${fs}" fill="#1F3A8A">${label}</text>
+ <text x="27" y="105" font-family="Rubik" font-weight="800" font-size="30" fill="#2A2118">A</text>
+ <text x="241" y="102" font-family="Hand" font-weight="700" font-size="19" fill="#1F3A8A">${dur}</text></svg>`}
+const cover=`<svg class="cov" viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#2C2B2F"/><path d="M14 20h72v34H14z" fill="#F4ECD9"/><path d="M14 33h72v6H14z" fill="#E0562B"/>${hub(33,68,12,0)}${hub(67,68,12,0)}</svg>`;
+const sb=`<div class="sb"><span>12:00</span><svg viewBox="0 0 46 12" fill="currentColor"><path d="M0 12 12 0v12z"/><rect x="20" y="1" width="22" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="22.500" y="3.500" width="14" height="5"/><rect x="43.500" y="4" width="2" height="4"/></svg></div>`;
+const key=(c,on='',st='')=>`<div class="key ${on}"${st}><div>${c}</div></div>`;
+const mini=(t,a,p)=>`<div class="mini"><svg width="52" height="30" style="margin-right:12px;flex:none"><rect width="52" height="30" rx="15" fill="#3A3036"/>${hub(15,15,10.8)}${hub(37,15,10.8,55)}</svg>
+ <div class="g"><div class="el" style="font-size:17px;font-weight:600">${t}</div><div class="el" style="font-size:14.5px;opacity:.65">${a}</div></div>
+ <div class="ib">${ic('pause',32)}</div><div class="ib">${ic('next',30)}</div><div class="p"><i style="width:${p*100}%"></i></div></div>`;
+const head=(sort)=>`<div class="r" style="padding:6px 4px 8px 22px"><div class="g"><div class="hand" style="font-size:40px;line-height:40px">Моя музыка</div><div style="font-size:14px;color:var(--brown)">128 песен</div></div>
+ <div class="ib">${ic('search')}</div>${sort?`<div class="ib">${ic('sort')}</div>`:''}<div class="ib">${ic('gear')}</div></div>`;
+const tabs=n=>`<div class="tabs">${['Песни','Любимые','Радио','Исполнители'].map((t,i)=>key(t,(i===n?'on ':'')+(t.length>7?'w':''))).join('')}</div>`;
+const F='Русская народная песня',R='Старинный романс';
+const songs=[['Барыня',F,'2:41'],['Вдоль по Питерской',F,'3:12'],['Вечерний звон',R,'3:48'],['Времена года. Зима','Вивальди','3:20'],['Выхожу один я на дорогу',R,'4:16'],['Гори, гори, моя звезда',R,'3:27'],['Дубинушка',F,'3:55'],['Из-за острова на стрежень',F,'4:05'],['Калинка',F,'3:02']];
+const library=()=>sb+head(1)+tabs(0)+`<div class="r" style="align-items:flex-start"><div class="g"><div class="r" style="gap:8px;padding:8px 16px">${key(ic('play')+'Слушать','',' style="height:50px"')}${key(ic('shuffle')+'Вперемешку','',' style="height:50px"')}</div>
+ ${songs.map((s,i)=>`<div class="trk${i===5?' cur':''}">${cover}<div class="g"><b class="el">${s[0]}</b><small class="el">${s[1]}</small></div><i>${s[2]}</i><div class="ib">${ic('more')}</div></div>`).join('')}</div>
+ <div class="abc">${[...'АБВГДЕЖЗИКЛМНОПРСТУХЧШЭЯ'].map(c=>`<span>${c}</span>`).join('')}</div></div>`+mini('Гори, гори, моя звезда',R,.4);
+const st=['Русское Радио','Европа Плюс','Авторадио','Дорожное радио','Ретро FM','Радио Шансон','Радио Ваня','Юмор FM','Новое Радио','Радио Дача','Хит FM','DFM','Радио Рекорд'];
+const radio=()=>sb+head(0)+tabs(2)+st.map((s,i)=>`<div class="st${i===3?' cur':''}">${ic('radio')}<span>${s}</span>${i===3?'<small>Прямой эфир</small>':''}</div>`).join('')+mini(st[3],'Прямой эфир',0);
+const tile=(i,t,on)=>`<div class="tile${on?' on':''}">${ic(i)}${t}</div>`;
+const player=(o)=>sb+`<div class="r" style="padding:2px 8px"><div class="ib">${ic('down',30)}</div><div class="g" style="text-align:center;font-size:14px;color:var(--brown)">Трек ${o.n} из 128</div><div class="ib">${ic('gear')}</div></div>
+ ${o.lyr?lyr():cassette(`${o.a} — ${o.t}`,o.d,o.p)}
+ <div style="padding:10px 20px 0"><div class="r" style="align-items:flex-end;gap:10px"><div class="g"><div style="font-size:31px;line-height:34px;font-weight:800">${o.t}</div><div class="el" style="font-size:18px;font-weight:500;color:var(--brown);margin-top:3px">${o.a}</div></div>
+ <div class="cnt">${[...o.c].map(x=>`<i>${x}</i>`).join('')}</div></div>
+ <div class="seek" style="margin-top:12px"><i style="width:100%;opacity:.18"></i><i style="width:${o.p*100}%"></i><u style="left:${334*o.p}px"></u></div>
+ <div class="r" style="justify-content:space-between;font-size:13px;color:var(--brown);margin-top:5px"><span>${o.e}</span><span>${o.d}</span></div>
+ <div class="r" style="gap:6px;margin-top:12px">${key(ic('prev'))}${key(ic('play'),'on')}${key(ic('pause'))}${key(ic('next'))}${key(ic('shuffle'))}</div>
+ <div class="r" style="gap:8px;margin-top:14px">${tile('queue','Очередь')}${tile('eq','Эквалайзер')}${tile('moon','Таймер сна')}</div>
+ <div class="r" style="gap:8px;margin:8px 0">${tile('repeat','Повтор всех',1)}${tile('heart','В любимых',1)}${tile('speed','Скорость 1×')}</div>
+ <div class="kar${o.lyr?' on':''}">${ic('mic',22)}<span class="g">Караоке</span><small>${o.lyr?'слова в такт':'слова на экране'}</small></div></div>`;
+// Слова — «Из-за острова на стрежень», Д. Садовников (1883), общественное достояние.
+const lyr=()=>`<div class="lyr"><div><div class="r" style="padding:3px 6px 2px 12px;gap:8px"><span class="hand" style="font-size:23px;color:#1F3A8A">Слова</span><span class="g" style="font-size:12px;opacity:.55">lrclib.net</span><span class="chip">${ic('micoff',16)}Голос убран</span></div>
+ <div style="height:3px;background:#E0562B;flex:none"></div><div style="height:3px;background:#F29A2E;flex:none"></div>
+ <div style="padding-top:9px"><p class="old">Из-за острова на стрежень,</p><p class="old">На простор речной волны</p><p class="now">Выплывают расписные</p><p>Острогрудые челны.</p><p>На переднем Стенька Разин,</p><p>Обнявшись, сидит с княжной,</p></div></div></div>`;
+const star={n:14,t:'Гори, гори, моя звезда',a:R,d:'3:27',e:'1:22',c:'0122',p:.4};
+const isl={n:31,t:'Из-за острова на стрежень',a:F,d:'4:05',e:'0:28',c:'0028',p:.114,lyr:1};
+function fader(v,min,max,center,vert,w,h){
+ const pad=9,len=(vert?h:w)-18,mid=(vert?w:h)/2,pos=x=>{const f=(x-min)/(max-min);return pad+len*(vert?1-f:f)};
+ const n=max-min>=6?Math.round((max-min)/3):10;let s='';
+ const rc=(a,b,t,c,r)=>{const lo=Math.min(a,b),l=Math.abs(a-b);return vert?`<rect x="${mid-t/2}" y="${lo}" width="${t}" height="${l}" rx="${r}" fill="${c}"/>`:`<rect x="${lo}" y="${mid-t/2}" width="${l}" height="${t}" rx="${r}" fill="${c}"/>`};
+ for(let k=0;k<=n;k++){const q=pad+len*k/n,hf=mid*2*(Math.abs(min+(max-min)*k/n-center)<.001?.36:.2);s+=vert?`<path d="M${mid-hf} ${q}H${mid+hf}"/>`:`<path d="M${q} ${mid-hf}V${mid+hf}"/>`}
+ const pv=pos(v),kw=Math.min(mid*2*.62,30);
+ return `<svg width="${w}" height="${h}" style="display:block"><g stroke="#D8CDB4" stroke-opacity=".35">${s}</g>${rc(pad,pad+len,5,'#121114',2.5)}${rc(pos(center),pv,5,'#F29A2E',2.5)}${rc(pv-6.5,pv+6.5,kw,'#F4ECD9',3)}
+ <path d="${vert?`M${mid-kw/2+3} ${pv}H${mid+kw/2-3}`:`M${pv} ${mid-kw/2+3}V${mid+kw/2-3}`}" stroke="#2A2118" stroke-width="2"/></svg>`}
+const rock=[6,5,3,1,-2,-2,1,4,5,6],db=v=>v>0?'+'+v:v<0?'−'+-v:'0';
+const cols=(a,st)=>`<div class="r" style="${st}">${a.map(x=>`<span class="g" style="text-align:center">${x}</span>`).join('')}</div>`;
+const eq=()=>player(star)+`<div class="scrim"></div><div class="sheet"><div class="h"></div><div class="hand" style="font-size:34px;line-height:42px;color:var(--pen);padding:0 24px;margin-bottom:8px">Эквалайзер</div>
+ <div class="r" style="padding:0 24px;font-weight:500;margin-bottom:12px"><span class="g">Включён</span><div class="sw"></div></div>
+ <div class="opts" style="padding:0 20px;margin-bottom:14px">${['Ровный','Громче голос','Больше низких','Больше высоких','Рок','Поп','Классика','Джаз','Электроника','Мягкий/ночной','Свой'].map(x=>`<span class="${x==='Рок'?'on':''}">${x}</span>`).join('')}</div>
+ <div style="margin:0 16px 14px;border-radius:16px;background:var(--shell);color:var(--cream);padding:10px 6px">${cols(rock.map(db),'font-size:11px')}
+ <div class="r">${rock.map(v=>fader(v,-12,12,0,true,34.8,190)).join('')}</div>${cols([31,62,125,250,500,'1к','2к','4к','8к','16к'],'font:700 17px/21px Hand')}<div style="text-align:center;font-size:11px;color:#D8CDB4;opacity:.7">Гц  ·  ±12 дБ</div></div>
+ <div class="fr"><b class="hand">Басы</b>${fader(4,0,12,0,false,222,44)}<span>+4 дБ</span></div>
+ <div class="r" style="padding:0 24px;margin:16px 0 0"><div class="g" style="padding-right:10px"><div style="font-weight:500">Убрать голос</div><div style="font-size:13px;color:var(--brown)">Убирает голос из середины записи, басы остаются.</div></div><div class="sw off"></div></div></div>`;
+const ln=(i,t,v)=>`<div class="ln">${ic(i)}<span class="g">${t}</span>${v?`<small>${v}</small>`:''}${ic('right')}</div>`;
+const choice=(t,h,o,n)=>`<div class="ch">${t}${h?`<small>${h}</small>`:''}<div class="opts">${o.map((x,i)=>`<span class="${i===n?'on':''}">${x}</span>`).join('')}</div></div>`;
+const settings=()=>sb+`<div class="r" style="padding:4px 16px 0 6px"><div class="ib"><svg class="i" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.410-1.410L7.830 13H20v-2z"/></svg></div><div class="hand" style="font-size:40px;line-height:50px">Настройки</div></div>
+ <div style="height:768px;overflow:hidden"><div style="margin-top:-8px"><div class="sec">Оформление</div><div class="card">${choice('Тема','',['Горчичная','Ночная','Как в системе'],0)}${choice('Размер текста','',['Обычный','Крупный','Очень крупный'],0)}</div>
+ <div class="sec">Библиотека</div><div class="card">${choice('Скрывать короткие записи','Звонки, голосовые и звуки уведомлений.',['Нет','до 30 с','до 1 мин','до 2 мин'],1)}${ln('refresh','Обновить библиотеку','128 песен')}</div>
+ <div class="sec">Музыка с флешки</div><div class="card">${ln('usb','Найти на флешке','86 песен')}${ln('folderAdd','Добавить папку вручную')}</div>
+ <div class="sec">Папки с музыкой</div><div style="padding:0 24px 6px;font-size:14px;color:var(--brown)">Снимите галочку, чтобы песни из папки не попадали в библиотеку.</div>
+ <div class="card"><div class="r" style="padding:6px 8px 6px 16px;gap:12px"><span style="color:var(--brown)">${ic('folder',22)}</span><div class="g"><div style="font-weight:500">Music</div><div style="font-size:13px;color:var(--brown)">42 песни · Music</div></div><div class="sw"></div></div></div></div></div>`;
+const S={library:[library],cassette:[()=>player(star)],radio:[radio],equalizer:[eq],karaoke:[()=>player(isl)],settings:[settings],'night-library':[library,1],'night-cassette':[()=>player(star),1]};
+const one=new URLSearchParams(location.search).get('s');
+if(one)document.body.className='one';
+document.body.insertAdjacentHTML('beforeend',Object.entries(S).filter(([k])=>!one||k===one).map(([,[f,n]])=>`<div class="scr${n?' night':''}">${f()}<div class="nav"></div></div>`).join(''));
+</script>
+</body>
+</html>

@@ -14,6 +14,25 @@
 
 **[⬇ Скачать последнюю версию (zip)](https://github.com/OlegChe77/muzpleer/releases/latest/download/MuzPleer.zip)** (`MuzPleer.zip`, около 2,5 МБ, внутри APK)
 
+## Как выглядит
+
+Это рисунки, сделанные по размерам и цветам самого плеера, а не снимки с телефона.
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%"><img src="docs/screens/library.png" width="200" alt="Библиотека: Песни с телефона и флешки"><br><b>Библиотека</b><br><sub>Песни с телефона и флешки</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screens/cassette.png" width="200" alt="«Кассета»: Катушки крутятся, на наклейке — песня"><br><b>«Кассета»</b><br><sub>Катушки крутятся, на наклейке — песня</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screens/radio.png" width="200" alt="Радио: Русские станции одним нажатием"><br><b>Радио</b><br><sub>Русские станции одним нажатием</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screens/equalizer.png" width="200" alt="Эквалайзер: 10 полос, готовые стили, басы"><br><b>Эквалайзер</b><br><sub>10 полос, готовые стили, басы</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="25%"><img src="docs/screens/karaoke.png" width="200" alt="Караоке: Слова в такт, голос убран"><br><b>Караоке</b><br><sub>Слова в такт, голос убран</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screens/settings.png" width="200" alt="Настройки: Тема, размер текста, музыка с флешки"><br><b>Настройки</b><br><sub>Тема, размер текста, музыка с флешки</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screens/night-library.png" width="200" alt="Ночная тема: Библиотека в тёмных цветах"><br><b>Ночная тема</b><br><sub>Библиотека в тёмных цветах</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/screens/night-cassette.png" width="200" alt="Ночная «Кассета»: Не слепит в темноте"><br><b>Ночная «Кассета»</b><br><sub>Не слепит в темноте</sub></td>
+  </tr>
+</table>
+
 ## Возможности
 
 - **Библиотека из памяти телефона.** Песни, исполнители, альбомы и папки, сортировка, алфавитная полоса для быстрой прокрутки, любимые песни. Названия собираются из тегов, имени файла и папки. Строки вроде «03. Исполнитель - Песня [2000] (Official Video)» разбираются, а теги в cp1251, KOI8-R и cp866 читаются без «кракозябр».
