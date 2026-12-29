@@ -9,19 +9,21 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material3.Icon
@@ -37,8 +39,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -127,15 +132,40 @@ fun UpdateNotice(vm: PlayerViewModel) {
 fun UsbNotice(onAllow: () -> Unit, onClose: () -> Unit) =
     Notice(Icons.Rounded.Usb, "Флешка подключена. Чтобы найти на ней музыку, разрешите доступ ко всем файлам.", "Разрешить", onAllow, onClose)
 
+/** Значок станции: цветной кружок с буквами. Светлый ободок отделяет его от фона в обеих темах, у играющей — красное кольцо. */
+@Composable
+private fun StationBadge(station: Station, current: Boolean) {
+    val fill = Color(station.color)
+    // Буквы не растут вместе с размером текста: иначе не поместятся в кружок.
+    val size = with(LocalDensity.current) { (if (station.badge.length > 1) 14.dp else 18.dp).toSp() }
+    Box(
+        Modifier.size(40.dp).then(if (current) Modifier.border(2.5.dp, Tape.Red, CircleShape) else Modifier)
+            .clearAndSetSemantics {},
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier.size(34.dp).background(fill, CircleShape).border(1.5.dp, Tape.Cream, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                station.badge, fontSize = size, lineHeight = size, fontWeight = FontWeight.Bold, maxLines = 1,
+                color = if (fill.luminance() > 0.21f) Tape.CreamInk else Color.White,
+            )
+        }
+    }
+}
+
 /** Станция одной строкой. */
 @Composable
 fun StationRow(station: Station, current: Boolean, status: String?, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 13.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp).clip(RoundedCornerShape(14.dp))
+            .then(if (current) Modifier.background(Tape.Paper) else Modifier)
+            .clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.Radio, null, tint = if (current) Tape.Red else Tape.Brown, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.width(14.dp))
+        StationBadge(station, current)
+        Spacer(Modifier.width(12.dp))
         Text(
             station.name, fontSize = 18.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             fontWeight = if (current) FontWeight.Bold else FontWeight.Medium, color = if (current) Tape.Red else Tape.Ink,
@@ -163,7 +193,7 @@ fun SupportRow() {
             fontSize = 13.5.sp, color = Tape.Brown,
         )
         Row(
-            Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF1F7FB8)).clickable { openLink(ctx, "https://t.me/PravDoruB") }
+            Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF1F7FB8)).clickable { openLink(ctx, "https://t.me/ZeroCool77") }
                 .padding(horizontal = 10.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

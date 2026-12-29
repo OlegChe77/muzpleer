@@ -14,6 +14,11 @@ An Android music player styled as a cassette tape. It plays music from your phon
 
 **[⬇ Download the latest version (zip)](https://github.com/OlegChe77/muzpleer/releases/latest/download/MuzPleer.zip)** (`MuzPleer.zip`, about 2.5 MB, contains the APK)
 
+<p>
+  <a href="https://dalink.to/olegche"><img src="docs/buttons/support-en.svg" height="40" alt="Support the project"></a>
+  <a href="https://t.me/ZeroCool77"><img src="docs/buttons/contacts-en.svg" height="40" alt="Contacts"></a>
+</p>
+
 ## What it looks like
 
 These are drawings based on the app’s own layout and colours, not phone screenshots.
@@ -60,6 +65,11 @@ gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
 A signed `assembleRelease` needs your own key in `keystore/` (see `app/build.gradle.kts`).
+
+<p>
+  <a href="https://dalink.to/olegche"><img src="docs/buttons/support-en.svg" height="40" alt="Support the project"></a>
+  <a href="https://t.me/ZeroCool77"><img src="docs/buttons/contacts-en.svg" height="40" alt="Contacts"></a>
+</p>
 
 ## License
 

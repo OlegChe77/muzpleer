@@ -14,6 +14,11 @@
 
 **[⬇ Скачать последнюю версию (zip)](https://github.com/OlegChe77/muzpleer/releases/latest/download/MuzPleer.zip)** (`MuzPleer.zip`, около 2,5 МБ, внутри APK)
 
+<p>
+  <a href="https://dalink.to/olegche"><img src="docs/buttons/support-ru.svg" height="40" alt="Помощь проекту"></a>
+  <a href="https://t.me/ZeroCool77"><img src="docs/buttons/contacts-ru.svg" height="40" alt="Контакты"></a>
+</p>
+
 ## Как выглядит
 
 Это рисунки, сделанные по размерам и цветам самого плеера, а не снимки с телефона.
@@ -64,6 +69,11 @@ gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
 Отладочный APK появится в `app/build/outputs/apk/debug/`. Для подписанной сборки (`assembleRelease`) нужен свой ключ в папке `keystore/` (см. `app/build.gradle.kts`).
+
+<p>
+  <a href="https://dalink.to/olegche"><img src="docs/buttons/support-ru.svg" height="40" alt="Помощь проекту"></a>
+  <a href="https://t.me/ZeroCool77"><img src="docs/buttons/contacts-ru.svg" height="40" alt="Контакты"></a>
+</p>
 
 ## Лицензия
 
