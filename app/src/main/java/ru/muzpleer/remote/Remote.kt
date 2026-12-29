@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import ru.muzpleer.data.QueueStore
+import ru.muzpleer.data.Radio
 import ru.muzpleer.playback.PlaybackService
 
 /** Что играет — для виджета и плитки. Последняя песня сохраняется, чтобы пережить закрытие процесса. */
@@ -54,7 +55,7 @@ object Remote {
             if (c == null) { onDone(); return@addListener }
             when (action) {
                 NEXT -> { c.seekToNextMediaItem(); finish() }
-                PREV -> { if (c.currentPosition > 3000) c.seekTo(0) else c.seekToPreviousMediaItem(); finish() }
+                PREV -> { if (c.currentPosition > 3000 && !Radio.isRadio(c.currentMediaItem?.mediaId)) c.seekTo(0) else c.seekToPreviousMediaItem(); finish() }
                 else -> when {
                     c.isPlaying -> { c.pause(); finish() }
                     c.mediaItemCount > 0 -> {

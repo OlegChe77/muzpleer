@@ -20,7 +20,8 @@ android {
         applicationId = "ru.muzpleer"
         minSdk = 26
         targetSdk = 37
-        versionCode = 8
+        // Номер сборки — в файле VERSION: он же прикладывается к релизу для автообновления.
+        versionCode = rootProject.file("VERSION").readText().trim().toInt()
         versionName = "1.0"
     }
 

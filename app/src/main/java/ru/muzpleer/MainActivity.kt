@@ -110,7 +110,7 @@ fun App(vm: PlayerViewModel) {
         granted = it
         asks++
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { granted = check() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { granted = check(); vm.onResume() }
     LaunchedEffect(granted) {
         if (granted) vm.loadLibrary() else if (asks == 0) launcher.launch(AUDIO_PERMISSION)
     }

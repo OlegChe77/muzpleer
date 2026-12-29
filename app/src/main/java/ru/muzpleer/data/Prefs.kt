@@ -25,6 +25,8 @@ data class AppSettings(
     val groupSort: Int = 0,
     /** Караоке: слова песни на экране плеера. */
     val lyrics: Boolean = false,
+    /** Подсказку «разрешите доступ к флешке» убрали крестиком. */
+    val usbHintHidden: Boolean = false,
 )
 
 object Prefs {
@@ -51,6 +53,7 @@ object Prefs {
             songSort = p.getInt("songSort", d.songSort),
             groupSort = p.getInt("groupSort", d.groupSort),
             lyrics = p.getBoolean("lyrics", d.lyrics),
+            usbHintHidden = p.getBoolean("usbHintHidden", d.usbHintHidden),
         )
     }
 
@@ -70,6 +73,7 @@ object Prefs {
             ?.putInt("songSort", s.songSort)
             ?.putInt("groupSort", s.groupSort)
             ?.putBoolean("lyrics", s.lyrics)
+            ?.putBoolean("usbHintHidden", s.usbHintHidden)
             ?.apply()
     }
 }

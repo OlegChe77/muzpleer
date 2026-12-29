@@ -270,7 +270,7 @@ fun TrackRow(
                 fontSize = 15.sp, color = Tape.Brown,
             )
         }
-        Text(formatTime(track.durationMs), fontSize = 13.sp, color = Tape.Brown, modifier = Modifier.padding(start = 8.dp))
+        if (track.durationMs > 0) Text(formatTime(track.durationMs), fontSize = 13.sp, color = Tape.Brown, modifier = Modifier.padding(start = 8.dp))
         Box {
             androidx.compose.material3.IconButton(onClick = { menu = true }) {
                 Icon(Icons.Rounded.MoreVert, "Действия", tint = Tape.Brown)

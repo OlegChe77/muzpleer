@@ -72,13 +72,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.launch
 import ru.muzpleer.data.AppSettings
+import ru.muzpleer.data.FolderScan
 import ru.muzpleer.data.Prefs
+import ru.muzpleer.data.Radio
 import ru.muzpleer.Detail
 import ru.muzpleer.PlayerViewModel
 import ru.muzpleer.data.NO_ARTIST
@@ -86,7 +89,11 @@ import ru.muzpleer.data.Track
 import java.text.Collator
 import java.util.Locale
 
-private val TABS = listOf("Песни", "Любимые", "Исполнители", "Альбомы", "Папки")
+private val TABS = listOf("Песни", "Любимые", "Исполнители", "Альбомы", "Папки", "Радио")
+private const val RADIO_TAB = 5
+
+/** Порядок вкладок на экране: радио — третьим, чтобы было видно без прокрутки. */
+private val TAB_ORDER = listOf(0, 1, RADIO_TAB, 2, 3, 4)
 
 private class Group(val key: String, val title: String, val subtitle: String, val tracks: List<Track>, val detail: Detail)
 
@@ -103,6 +110,14 @@ fun LibraryScreen(vm: PlayerViewModel) {
     val detail by vm.detail.collectAsState()
     val query by vm.query.collectAsState()
     val settings by Prefs.state.collectAsState()
+    val all by vm.allTracks.collectAsState()
+    val usbLocked by vm.usbLocked.collectAsState()
+    val scan by FolderScan.state.collectAsState()
+    val ctx = LocalContext.current
+    val pickFolder = rememberFolderPicker(vm)
+    val allowFiles = { if (!openFileAccess(ctx)) pickFolder() }
+    // Если система сама занесла песни с флешки в каталог, просить доступ незачем.
+    val usbSeen = remember(all) { all.any { it.folderPath.startsWith("/storage/") && !it.folderPath.startsWith("/storage/emulated") } }
 
     BackHandler(detail != null) { vm.detail.value = null }
     BackHandler(detail == null && query != null) { vm.query.value = null }
@@ -153,7 +168,7 @@ fun LibraryScreen(vm: PlayerViewModel) {
             onPlayNext = { vm.playNext(t) },
             onEnqueue = { vm.enqueue(t) },
             onArtist = if (t.artist != NO_ARTIST) ({ vm.query.value = null; vm.detail.value = Detail.Artist(t.artist) }) else null,
-            onAlbum = if (t.albumId > 0) ({ vm.query.value = null; vm.detail.value = Detail.Album(t.albumId, t.album) }) else null,
+            onAlbum = if (t.albumId != -1L) ({ vm.query.value = null; vm.detail.value = Detail.Album(t.albumId, t.album) }) else null,
             favorite = t.id in favs,
             onFavorite = { vm.toggleFavorite(t) },
             showNumber = numbered,
@@ -190,6 +205,7 @@ fun LibraryScreen(vm: PlayerViewModel) {
                     Header(
                         count = tracks.size,
                         songsTab = tab <= 1,
+                        sortable = tab != RADIO_TAB,
                         settings = settings,
                         onSearch = { vm.query.value = "" },
                         onSettings = { vm.showSettings.value = true },
@@ -198,16 +214,33 @@ fun LibraryScreen(vm: PlayerViewModel) {
                         Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        TABS.forEachIndexed { i, name ->
+                        TAB_ORDER.forEach { i ->
+                            val name = TABS[i]
                             DeckKey({ vm.tab.value = i }, name, Modifier.width(if (name.length > 7) 132.dp else 100.dp), latched = tab == i, height = 48.dp) {
                                 Text(name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                             }
                         }
                     }
                     Spacer(Modifier.height(6.dp))
+                    UpdateNotice(vm)
+                    if (tab != RADIO_TAB && usbLocked && !usbSeen && !settings.usbHintHidden) {
+                        UsbNotice(allowFiles) { Prefs.update { it.copy(usbHintHidden = true) } }
+                    }
                     when {
+                        tab == RADIO_TAB -> TrackList(hasMini) {
+                            itemsIndexed(Radio.STATIONS, key = { _, s -> s.id }) { i, s ->
+                                val current = currentKey == Radio.PREFIX + s.id
+                                StationRow(s, current, now.track?.artist) { if (current) vm.toggle() else vm.playRadio(i) }
+                            }
+                        }
                         !loaded && loading -> Hint("Ищу музыку на телефоне…")
-                        loaded && tracks.isEmpty() -> Hint("Музыки не нашлось. Положите файлы в папку Music или Download, и список обновится сам. Проверьте и скрытые папки в настройках.")
+                        loaded && tracks.isEmpty() && scan.running -> Hint("Ищу музыку на флешке…")
+                        loaded && tracks.isEmpty() -> Column {
+                            Hint("Музыки не нашлось. Положите файлы в папку Music или Download, вставьте флешку или выберите папку сами. Проверьте и скрытые папки в настройках.")
+                            DeckKey(pickFolder, "Выбрать папку с музыкой", Modifier.padding(horizontal = 28.dp).width(240.dp), height = 52.dp) {
+                                Text("Выбрать папку", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
                         else -> key(tab) {
                             when (tab) {
                                 0 -> TrackList(hasMini, songLetter?.let { f -> sorted.map(f) }, offset = 1) {
@@ -350,7 +383,7 @@ private fun AlphabetBar(keys: List<String>, modifier: Modifier, onJump: (Int) ->
 }
 
 @Composable
-private fun Header(count: Int, songsTab: Boolean, settings: AppSettings, onSearch: () -> Unit, onSettings: () -> Unit) {
+private fun Header(count: Int, songsTab: Boolean, sortable: Boolean, settings: AppSettings, onSearch: () -> Unit, onSettings: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 4.dp, top = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
@@ -358,7 +391,7 @@ private fun Header(count: Int, songsTab: Boolean, settings: AppSettings, onSearc
             if (count > 0) Text(songs(count), fontSize = 14.sp, color = Tape.Brown)
         }
         IconButton(onClick = onSearch) { Icon(Icons.Rounded.Search, "Поиск", tint = Tape.Ink) }
-        Box {
+        if (sortable) Box {
             IconButton(onClick = { menu = true }) { Icon(Icons.AutoMirrored.Rounded.Sort, "Сортировка", tint = Tape.Ink) }
             DropdownMenu(menu, { menu = false }, containerColor = Tape.Paper) {
                 val (options, selected) = if (songsTab) {

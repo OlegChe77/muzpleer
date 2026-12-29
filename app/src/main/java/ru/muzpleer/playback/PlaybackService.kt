@@ -11,6 +11,8 @@ import android.service.quicksettings.TileService
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Metadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.annotation.OptIn
@@ -19,6 +21,7 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
+import androidx.media3.extractor.metadata.icy.IcyInfo
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.google.common.util.concurrent.Futures
@@ -31,10 +34,12 @@ import ru.muzpleer.MainActivity
 import ru.muzpleer.data.AppSettings
 import ru.muzpleer.data.Prefs
 import ru.muzpleer.data.QueueStore
+import ru.muzpleer.data.Radio
 import ru.muzpleer.playback.fx.FxProcessor
 import ru.muzpleer.remote.MuzTile
 import ru.muzpleer.remote.MuzWidget
 import ru.muzpleer.remote.NowInfo
+import ru.muzpleer.text.TextFix
 
 /** Держит плеер в фоне: уведомление, кнопки на наушниках, экран блокировки, виджет и плитка. */
 class PlaybackService : MediaSessionService() {
@@ -51,6 +56,25 @@ class PlaybackService : MediaSessionService() {
             p.volume = targetVolume(p, Prefs.state.value)
             if (p.isPlaying) handler.postDelayed(this, 50)
         }
+    }
+
+    // Радио: связь пропала или сервер закрыл поток — переподключаемся, с растущей паузой.
+    private var retries = 0
+    private var pausedAt = 0L
+    private val reconnect = Runnable {
+        val p = Playback.player ?: return@Runnable
+        if (!p.playWhenReady || !onRadio(p)) return@Runnable
+        if (p.playbackState == Player.STATE_IDLE || p.playbackState == Player.STATE_ENDED) {
+            p.seekToDefaultPosition()
+            p.prepare()
+        }
+    }
+
+    private fun onRadio(p: Player) = Radio.isRadio(p.currentMediaItem?.mediaId)
+
+    private fun scheduleReconnect() {
+        handler.removeCallbacks(reconnect)
+        handler.postDelayed(reconnect, minOf(2000L shl minOf(retries++, 4), 30_000L))
     }
 
     @OptIn(UnstableApi::class)
@@ -75,19 +99,55 @@ class PlaybackService : MediaSessionService() {
                 true,
             )
             .setHandleAudioBecomingNoisy(Prefs.state.value.pauseOnUnplug)
-            .setWakeMode(C.WAKE_MODE_LOCAL)
+            .setWakeMode(C.WAKE_MODE_NETWORK) // радио: не засыпать и Wi-Fi
             .build()
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) {
+                Radio.song.value = null
+                retries = 0
+                apply(player, Prefs.state.value)
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && !Radio.isRadio(mediaItem?.mediaId)) {
                     SleepTimer.onTrackEnded()
                     val cf = Prefs.state.value.crossfadeSec
                     if (cf > 0) startRamp(cf * 1000L)
                 }
             }
 
+            override fun onMetadata(metadata: Metadata) {
+                if (!onRadio(player)) return
+                for (i in 0 until metadata.length()) {
+                    val icy = metadata.get(i) as? IcyInfo ?: continue
+                    Radio.song.value = TextFix.fix(icy.title).trim(' ', '-').takeIf { it.isNotEmpty() }
+                }
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                if (onRadio(player)) scheduleReconnect()
+            }
+
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_ENDED && onRadio(player)) scheduleReconnect()
+            }
+
+            // Поток закончился сам: остаёмся на той же станции, а не переходим к следующей.
+            override fun onPositionDiscontinuity(old: Player.PositionInfo, new: Player.PositionInfo, reason: Int) {
+                if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION && Radio.isRadio(old.mediaItem?.mediaId) &&
+                    old.mediaItemIndex != new.mediaItemIndex
+                ) player.seekToDefaultPosition(old.mediaItemIndex)
+            }
+
+            // После паузы радио продолжается с эфира, а не с запомненного места.
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (!playWhenReady) {
+                    pausedAt = SystemClock.elapsedRealtime()
+                } else if (onRadio(player) && pausedAt > 0 && SystemClock.elapsedRealtime() - pausedAt > 5000) {
+                    player.seekToDefaultPosition()
+                }
+            }
+
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 if (isPlaying) {
+                    retries = 0
                     val fade = Prefs.state.value.fadeInMs
                     if (fade > 0) {
                         startRamp(fade.toLong())
@@ -145,8 +205,10 @@ class PlaybackService : MediaSessionService() {
 
     private fun apply(p: ExoPlayer, s: AppSettings) {
         p.setHandleAudioBecomingNoisy(s.pauseOnUnplug)
-        if (p.playbackParameters.speed != s.speed) p.playbackParameters = PlaybackParameters(s.speed)
-        p.skipSilenceEnabled = s.skipSilence
+        val radio = onRadio(p) // прямой эфир не ускорить: кончится запас
+        val speed = if (radio) 1f else s.speed
+        if (p.playbackParameters.speed != speed) p.playbackParameters = PlaybackParameters(speed)
+        p.skipSilenceEnabled = s.skipSilence && !radio
         if (s.fadeInMs == 0 && s.crossfadeSec == 0) p.volume = 1f
     }
 
@@ -188,6 +250,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         handler.removeCallbacks(fader)
+        handler.removeCallbacks(reconnect)
         scope.cancel()
         SleepTimer.cancel()
         Playback.player = null

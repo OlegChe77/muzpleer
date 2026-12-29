@@ -24,9 +24,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
@@ -50,8 +54,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.muzpleer.PlayerViewModel
 import ru.muzpleer.data.AppSettings
+import ru.muzpleer.data.FolderScan
 import ru.muzpleer.data.Prefs
 import ru.muzpleer.playback.SleepTimer
+import ru.muzpleer.update.Updater
 import java.text.Collator
 import java.util.Locale
 
@@ -69,8 +75,12 @@ fun SettingsScreen(vm: PlayerViewModel) {
     var sheet by remember { mutableStateOf(SettingsSheet.None) }
     val ctx = LocalContext.current
     val version = remember {
-        runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: ""
+        runCatching { "${ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName}, сборка ${Updater.current(ctx)}" }.getOrNull() ?: ""
     }
+    val scan by FolderScan.state.collectAsState()
+    val trees by vm.trees.collectAsState()
+    val update by Updater.state.collectAsState()
+    val pickFolder = rememberFolderPicker(vm)
     fun set(change: (AppSettings) -> AppSettings) = Prefs.update(change)
 
     Column(
@@ -132,8 +142,35 @@ fun SettingsScreen(vm: PlayerViewModel) {
                 "Скрывать короткие записи", "Звонки, голосовые и звуки уведомлений.",
                 listOf("Нет", "до 30 с", "до 1 мин", "до 2 мин"), mins.indexOf(s.minDurationSec),
             ) { i -> set { it.copy(minDurationSec = mins[i]) } }
-            LinkRow(Icons.Rounded.Refresh, "Обновить библиотеку", "${songs(all.size)} на телефоне") {
+            LinkRow(Icons.Rounded.Refresh, "Обновить библиотеку", songs(all.size)) {
                 vm.loadLibrary(force = true)
+            }
+        }
+
+        Section("Музыка с флешки")
+        Card {
+            val access = FolderScan.hasAccess()
+            LinkRow(
+                Icons.Rounded.Usb, if (access) "Найти на флешке" else "Разрешить доступ к флешке",
+                when {
+                    !access -> null
+                    scan.running && scan.tagged < scan.found -> "теги: ${scan.tagged} из ${scan.found}"
+                    scan.running -> "ищу…"
+                    scan.found > 0 -> songs(scan.found)
+                    else -> "не найдено"
+                },
+            ) { if (access) vm.rescan() else if (!openFileAccess(ctx)) pickFolder() }
+            LinkRow(Icons.Rounded.CreateNewFolder, "Добавить папку вручную", null, pickFolder)
+            trees.forEach { uri ->
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Folder, null, tint = Tape.Brown, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        runCatching { FolderScan.docPath(android.provider.DocumentsContract.getTreeDocumentId(uri)) }.getOrDefault(uri.toString()),
+                        Modifier.weight(1f), fontSize = 14.sp, color = Tape.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                    IconButton(onClick = { vm.removeTree(uri) }) { Icon(Icons.Rounded.Close, "Убрать папку", tint = Tape.Brown) }
+                }
             }
         }
 
@@ -173,11 +210,38 @@ fun SettingsScreen(vm: PlayerViewModel) {
             }
         }
 
+        Section("Обновление")
+        Card {
+            LinkRow(
+                Icons.Rounded.SystemUpdate,
+                when (update) {
+                    is Updater.State.Available -> "Обновить плеер"
+                    Updater.State.Ready -> "Установить обновление"
+                    else -> "Проверить обновление"
+                },
+                when (val u = update) {
+                    Updater.State.Checking -> "проверяю…"
+                    Updater.State.Latest -> "у вас последняя"
+                    is Updater.State.Available -> "есть новая"
+                    is Updater.State.Loading -> "${u.percent} %"
+                    is Updater.State.Failed -> "не получилось"
+                    else -> null
+                },
+            ) {
+                when (update) {
+                    is Updater.State.Available -> vm.downloadUpdate()
+                    Updater.State.Ready -> Updater.install(ctx)
+                    else -> vm.checkUpdate()
+                }
+            }
+        }
+
         Text(
             "МузПлеер $version",
-            Modifier.fillMaxWidth().padding(24.dp),
+            Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 6.dp),
             fontFamily = Hand, fontSize = 22.sp, color = Tape.Brown,
         )
+        SupportRow()
     }
 
     when (sheet) {

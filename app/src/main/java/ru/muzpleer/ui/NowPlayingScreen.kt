@@ -115,7 +115,7 @@ fun NowPlayingScreen(vm: PlayerViewModel) {
                     Icon(Icons.Rounded.KeyboardArrowDown, "Свернуть", tint = Tape.Ink, modifier = Modifier.size(30.dp))
                 }
                 Text(
-                    if (now.count > 0) "Трек ${now.index + 1} из ${now.count}" else "",
+                    if (now.count > 0) "${if (now.radio) "Станция" else "Трек"} ${now.index + 1} из ${now.count}" else "",
                     Modifier.weight(1f), color = Tape.Brown, fontSize = 14.sp,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 )
@@ -125,7 +125,7 @@ fun NowPlayingScreen(vm: PlayerViewModel) {
             }
 
             var swipe by remember { mutableFloatStateOf(0f) }
-            if (settings.lyrics) LyricsCard(
+            if (settings.lyrics && !now.radio) LyricsCard(
                 lyrics, now.position, voiceOff = fx.karaoke, stereo = channels == 2,
                 onVoice = { AudioFx.setKaraoke(!fx.karaoke) }, onSeek = vm::seekTo, onRetry = vm::retryLyrics,
                 modifier = Modifier
@@ -166,7 +166,7 @@ fun NowPlayingScreen(vm: PlayerViewModel) {
                             artist ?: "",
                             Modifier
                                 .padding(top = 3.dp)
-                                .clickable(enabled = artist != null && artist != NO_ARTIST) {
+                                .clickable(enabled = artist != null && artist != NO_ARTIST && !now.radio) {
                                     vm.detail.value = Detail.Artist(artist!!)
                                     vm.showPlayer.value = false
                                 },
@@ -179,12 +179,13 @@ fun NowPlayingScreen(vm: PlayerViewModel) {
                 }
 
                 Spacer(Modifier.height(12.dp))
-                SeekBar(
+                // У прямого эфира нет ни конца, ни перемотки.
+                if (!now.radio) SeekBar(
                     progress,
                     onDrag = { f -> dragging = true; dragPos = f },
                     onRelease = { f -> dragging = false; vm.seekTo((f * dur).toLong()) },
                 )
-                Row(Modifier.fillMaxWidth().padding(top = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                if (!now.radio) Row(Modifier.fillMaxWidth().padding(top = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(formatTime(pos), fontSize = 13.sp, color = Tape.Brown)
                     Text(formatTime(dur), fontSize = 13.sp, color = Tape.Brown)
                 }
@@ -216,7 +217,7 @@ fun NowPlayingScreen(vm: PlayerViewModel) {
                         FeatureTile(Icons.Rounded.Equalizer, "Эквалайзер", m) { sheet = Sheet.Eq }
                         FeatureTile(Icons.Rounded.Bedtime, if (timer == SleepTimer.State.Off) "Таймер сна" else timerLabel(timer), m, active = timer != SleepTimer.State.Off) { sheet = Sheet.Timer }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!now.radio) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         val m = Modifier.weight(1f)
                         FeatureTile(
                             if (now.repeat == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
@@ -228,7 +229,7 @@ fun NowPlayingScreen(vm: PlayerViewModel) {
                         ) { track?.let(vm::toggleFavorite) }
                         FeatureTile(Icons.Rounded.Speed, "Скорость ${speedLabel(settings.speed)}", m, active = settings.speed != 1f) { sheet = Sheet.Speed }
                     }
-                    KaraokeKey(settings.lyrics, lyrics, onClick = { vm.setLyrics(!settings.lyrics) }, onLongClick = { sheet = Sheet.Eq })
+                    if (!now.radio) KaraokeKey(settings.lyrics, lyrics, onClick = { vm.setLyrics(!settings.lyrics) }, onLongClick = { sheet = Sheet.Eq })
                 }
                 Spacer(Modifier.height(16.dp))
             }

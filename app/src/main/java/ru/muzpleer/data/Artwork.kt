@@ -44,7 +44,8 @@ object Artwork {
     }
 
     private fun read(ctx: Context, t: Track): Bitmap? {
-        if (Build.VERSION.SDK_INT >= 29) {
+        if (t.uri.scheme == "https") return null // радио: обложки нет, а поток качать незачем
+        if (Build.VERSION.SDK_INT >= 29 && t.uri.scheme == "content") {
             runCatching { return ctx.contentResolver.loadThumbnail(t.uri, Size(SIZE, SIZE), null) }
         }
         val mmr = MediaMetadataRetriever()

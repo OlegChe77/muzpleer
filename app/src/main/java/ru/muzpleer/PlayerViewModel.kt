@@ -2,7 +2,10 @@ package ru.muzpleer
 
 import android.app.Application
 import android.content.ComponentName
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.database.ContentObserver
 import android.media.MediaMetadataRetriever
 import android.net.Uri
@@ -21,6 +24,7 @@ import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -31,9 +35,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.muzpleer.data.Artwork
+import ru.muzpleer.data.FolderScan
+import ru.muzpleer.data.FoundFile
 import ru.muzpleer.data.Library
 import ru.muzpleer.data.NO_ARTIST
 import ru.muzpleer.data.Prefs
+import ru.muzpleer.data.Radio
+import ru.muzpleer.data.SongRow
 import ru.muzpleer.data.Track
 import ru.muzpleer.data.toMediaItem
 import ru.muzpleer.lyrics.Lrc
@@ -45,6 +53,7 @@ import ru.muzpleer.lyrics.Search
 import ru.muzpleer.playback.PlaybackService
 import ru.muzpleer.text.RawTrack
 import ru.muzpleer.text.TrackResolver
+import ru.muzpleer.update.Updater
 
 sealed interface Detail {
     data class Artist(val name: String) : Detail
@@ -61,7 +70,10 @@ data class Now(
     val repeat: Int = Player.REPEAT_MODE_OFF,
     val index: Int = 0,
     val count: Int = 0,
-)
+) {
+    /** Играет радиостанция: нет длительности, перемотки, слов и любимых. */
+    val radio get() = Radio.isRadio(track?.key)
+}
 
 data class QueueEntry(val index: Int, val track: Track)
 
@@ -98,11 +110,31 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     private var restored = false
     private var reloadJob: Job? = null
 
+    // Библиотека складывается из каталога Android и найденного на флешках.
+    private var media: List<SongRow> = emptyList()
+    private var found: List<FoundFile> = emptyList()
+    private var scanJob: Job? = null
+    private var mountJob: Job? = null
+    private var hadAccess = FolderScan.hasAccess()
+
+    /** Флешка вставлена, но без «Доступа ко всем файлам» её не прочитать (Android 11+). */
+    val usbLocked = MutableStateFlow(false)
+    /** Папки, выбранные вручную через системное окно. */
+    val trees = MutableStateFlow<List<Uri>>(emptyList())
+
+    private val mounts = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (!loaded.value) return
+            mountJob?.cancel()
+            mountJob = viewModelScope.launch { delay(1500); rescan() }
+        }
+    }
+
     private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
             if (!loaded.value) return
             reloadJob?.cancel()
-            reloadJob = viewModelScope.launch { delay(2500); loadLibrary(force = true) }
+            reloadJob = viewModelScope.launch { delay(2500); loadLibrary(force = true, scan = false) }
         }
     }
 
@@ -111,7 +143,8 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val filter = Prefs.state.map { it.hiddenFolders to it.minDurationSec }.distinctUntilChanged()
             combine(allTracks, filter) { list, (hidden, min) ->
-                list.filter { it.folderPath !in hidden && it.durationMs >= min * 1000L }
+                // 0 — длительность ещё не прочитана (песни с флешки): не прячем.
+                list.filter { it.folderPath !in hidden && (it.durationMs == 0L || it.durationMs >= min * 1000L) }
             }.collect { tracks.value = it }
         }
         viewModelScope.launch {
@@ -120,7 +153,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                 Prefs.state.map { it.lyrics }.distinctUntilChanged(),
                 lyricsRetry,
             ) { t, on, _ -> t to on }.collectLatest { (t, on) ->
-                if (!on || t == null) { lyrics.value = LyricsState.Off; return@collectLatest }
+                if (!on || t == null || Radio.isRadio(t.key)) { lyrics.value = LyricsState.Off; return@collectLatest }
                 lyrics.value = LyricsState.Loading
                 findLyrics(t)
             }
@@ -158,29 +191,85 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         app.contentResolver.registerContentObserver(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, true, observer)
+        val mountEvents = IntentFilter().apply {
+            addAction(Intent.ACTION_MEDIA_MOUNTED)
+            addAction(Intent.ACTION_MEDIA_UNMOUNTED)
+            addAction(Intent.ACTION_MEDIA_REMOVED)
+            addAction(Intent.ACTION_MEDIA_BAD_REMOVAL)
+            addDataScheme("file")
+        }
+        ContextCompat.registerReceiver(app, mounts, mountEvents, ContextCompat.RECEIVER_NOT_EXPORTED)
+        viewModelScope.launch { Radio.song.collect { if (now.value.radio) syncNow() } }
+        viewModelScope.launch { Updater.check(app, manual = false) }
     }
 
     override fun onCleared() {
         saveState()
         getApplication<Application>().contentResolver.unregisterContentObserver(observer)
+        getApplication<Application>().unregisterReceiver(mounts)
         MediaController.releaseFuture(controllerFuture)
     }
 
     // ---------- библиотека ----------
 
-    fun loadLibrary(force: Boolean = false) {
+    /** [scan] — обойти и флешки (долго); при изменениях каталога Android это не нужно. */
+    fun loadLibrary(force: Boolean = false, scan: Boolean = true) {
         if (loading.value || (loaded.value && !force)) return
         loading.value = true
         viewModelScope.launch {
-            val list = runCatching { Library.load(getApplication()) }.getOrDefault(allTracks.value)
+            val app = getApplication<Application>()
+            media = runCatching { Library.media(app) }.getOrDefault(media)
+            if (!loaded.value) found = withContext(Dispatchers.IO) { runCatching { FolderScan.cached(app) }.getOrDefault(emptyList()) }
             if (force) Artwork.forget()
-            byKey = list.associateBy { it.key }
-            allTracks.value = list
+            publish()
             loading.value = false
             loaded.value = true
-            rebuildQueue(); syncNow(); tryRestore()
+            tryRestore()
+            if (scan) rescan()
         }
     }
+
+    private suspend fun publish() {
+        val list = withContext(Dispatchers.Default) { Library.build(media, found) }
+        byKey = list.associateBy { it.key }
+        allTracks.value = list
+        rebuildQueue(); syncNow(); tryRestore()
+    }
+
+    /** Обойти флешки и выбранные папки заново. */
+    fun rescan() {
+        val prev = scanJob
+        scanJob = viewModelScope.launch {
+            prev?.cancelAndJoin()
+            val app = getApplication<Application>()
+            trees.value = FolderScan.trees(app)
+            usbLocked.value = withContext(Dispatchers.IO) { !FolderScan.hasAccess() && FolderScan.hasRemovable(app) }
+            FolderScan.scan(app) { list -> withContext(Dispatchers.Main) { found = list; publish() } }
+        }
+    }
+
+    /** Вернулись в приложение: если тем временем дали доступ к файлам — ищем на флешке. */
+    fun onResume() {
+        val access = FolderScan.hasAccess()
+        if (access == hadAccess) return
+        hadAccess = access
+        if (loaded.value) rescan()
+    }
+
+    fun addTree(uri: Uri) {
+        runCatching { FolderScan.addTree(getApplication(), uri) }
+        rescan()
+    }
+
+    fun removeTree(uri: Uri) {
+        FolderScan.removeTree(getApplication(), uri)
+        rescan()
+    }
+
+    fun playRadio(index: Int) = playList(Radio.tracks, index)
+
+    fun checkUpdate() { viewModelScope.launch { Updater.check(getApplication(), manual = true) } }
+    fun downloadUpdate() { viewModelScope.launch { Updater.download(getApplication()) } }
 
     private fun trackFor(item: MediaItem): Track {
         byKey[item.mediaId]?.let { return it }
@@ -199,9 +288,19 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun syncNow() {
         val c = controller ?: return
+        val radio = Radio.isRadio(c.currentMediaItem?.mediaId)
+        val connecting = radio && c.playWhenReady && c.playbackState != Player.STATE_READY
         now.value = Now(
-            track = c.currentMediaItem?.let(::trackFor),
-            playing = c.isPlaying,
+            track = c.currentMediaItem?.let(::trackFor)?.let { t ->
+                if (!radio) t else t.copy(
+                    artist = when {
+                        connecting && c.playerError != null -> "Нет связи, пробую ещё раз…"
+                        connecting -> "Подключаюсь…"
+                        else -> Radio.song.value ?: "Прямой эфир"
+                    },
+                )
+            },
+            playing = c.isPlaying || connecting,
             position = c.currentPosition,
             duration = c.duration.coerceAtLeast(0),
             shuffle = c.shuffleModeEnabled,
@@ -242,13 +341,13 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     private fun tryRestore() {
         val c = controller ?: return
         if (restored || !loaded.value) return
-        restored = true
-        if (c.mediaItemCount > 0) return
+        if (c.mediaItemCount > 0) { restored = true; return }
         val ids = prefs.getString("q", null)?.split(',') ?: return
         val idx = prefs.getInt("qi", 0)
         val savedKey = ids.getOrNull(idx)
         val items = ids.mapNotNull { byKey[it] }
-        if (items.isEmpty()) return
+        if (items.isEmpty()) return // флешка могла ещё не подключиться — попробуем, когда песни найдутся
+        restored = true
         val start = items.indexOfFirst { it.key == savedKey }
         c.setMediaItems(items.map { it.toMediaItem() }, start.coerceAtLeast(0), if (start >= 0) prefs.getLong("qp", 0) else 0)
         c.shuffleModeEnabled = prefs.getBoolean("shuffle", false)
@@ -275,17 +374,17 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun toggle() = withController { c ->
-        if (c.isPlaying) c.pause() else {
+        if (c.isPlaying || (now.value.radio && c.playWhenReady)) c.pause() else {
             if (c.playbackState == Player.STATE_IDLE) c.prepare()
             if (c.playbackState == Player.STATE_ENDED) c.seekToDefaultPosition(0)
             c.play()
         }
     }
 
-    fun play() = withController { c -> if (!c.isPlaying) toggle() }
+    fun play() = withController { if (!now.value.playing) toggle() }
     fun pause() = withController { it.pause() }
     fun next() = withController { it.seekToNextMediaItem() }
-    fun prev() = withController { c -> if (c.currentPosition > 3000) c.seekTo(0) else c.seekToPreviousMediaItem() }
+    fun prev() = withController { c -> if (c.currentPosition > 3000 && !now.value.radio) c.seekTo(0) else c.seekToPreviousMediaItem() }
 
     fun seekTo(ms: Long) = withController { c ->
         c.seekTo(ms)
