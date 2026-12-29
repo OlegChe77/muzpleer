@@ -6,9 +6,13 @@
 [![Android 8+](https://img.shields.io/badge/Android-8.0%2B-3ddc84)](#установка)
 [![Лицензия MIT](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-lightgrey)](LICENSE)
 
+<p align="center">
+  <img src="docs/muzpleer-info.png" width="420" alt="МузПлеер: музыкальный плеер для Android в виде магнитофонной кассеты">
+</p>
+
 Музыкальный плеер для Android в стиле магнитофонной кассеты. Играет песни с телефона и USB-флешки, а ещё русское интернет-радио. Есть десятиполосный эквалайзер, слова песен с подсветкой звучащей строки и подавление голоса для караоке. Аккаунты и реклама не нужны.
 
-**[⬇ Скачать последнюю версию (zip)](https://github.com/OlegChe77/muzpleer/releases/latest/download/MuzPleer.zip)** (`MuzPleer.zip`, около 3 МБ, внутри APK)
+**[⬇ Скачать последнюю версию (zip)](https://github.com/OlegChe77/muzpleer/releases/latest/download/MuzPleer.zip)** (`MuzPleer.zip`, около 2,5 МБ, внутри APK)
 
 ## Возможности
 

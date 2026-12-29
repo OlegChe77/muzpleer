@@ -6,9 +6,13 @@
 [![Android 8+](https://img.shields.io/badge/Android-8.0%2B-3ddc84)](#install)
 [![MIT license](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
+<p align="center">
+  <img src="docs/muzpleer-info.png" width="420" alt="MuzPleer poster in Russian: an Android music player styled as a cassette tape">
+</p>
+
 An Android music player styled as a cassette tape. It plays music from your phone or a USB drive, streams Russian internet radio, and has a 10-band equalizer, synced lyrics and a vocal remover for karaoke. No accounts, no ads. The interface is in Russian.
 
-**[⬇ Download the latest version (zip)](https://github.com/OlegChe77/muzpleer/releases/latest/download/MuzPleer.zip)** (`MuzPleer.zip`, about 3 MB, contains the APK)
+**[⬇ Download the latest version (zip)](https://github.com/OlegChe77/muzpleer/releases/latest/download/MuzPleer.zip)** (`MuzPleer.zip`, about 2.5 MB, contains the APK)
 
 ## Features
 
